@@ -1,23 +1,25 @@
 # BF3VR State
 
-## Current gate
-Produce stable, coherent stereo and correct camera behavior in Battlefield 3 / Venice Unleashed before deeper weapon/hand integration.
+## Status
+**FROZEN / STOPPED.** BF3VR is intentionally not an active research lane.
 
-## Current known state
-- Venice Unleashed client build used in research: build 20939, VeniceEXT engine 1.16.0.
-- CameraEntity-based control is available through VeniceEXT and can take control of the camera transform.
-- Experimental runs reached duplicated/two-eye output, but several variants still behaved as a flat image shown to both eyes or produced divergent weapon images.
-- Pair-pose latch and eye-only stereo variants were tested; the user-reported F-key variants did not produce a correct final match.
-- NVAPI stereo boot-path research showed that BF3 queries stereo enable state at startup; toggling after startup did not change the observed schedule in the tested oracle.
-- July 2011 beta/PDB archaeology produced a large reflection/FieldInfo corpus useful for retail candidate generation.
+## Previous visible gate
+Same-frame coherent stereo and single-authority camera behavior. This gate is preserved for future resume but currently consumes no research budget.
 
-## Operating protocol
-- SOURCE-FIRST / PDB-FIRST before new expensive runtime probes where lineage material exists.
-- PARALLELIZE EVIDENCE, SERIALIZE MUTATION.
-- One intrusive causal mutation at a time with a written prediction.
-- Do not resume weapon/hand work if it distracts from the stereo/camera gate.
+## Preserved known state
+- Venice Unleashed research baseline: client build 20939, VeniceEXT 1.16.0.
+- CameraEntity / LinearTransform control is available through VeniceEXT and can move/rotate the game camera.
+- Experimental runs reached duplicated/two-eye output, but several variants behaved as flat duplication or produced divergent weapon images.
+- Pair-pose latch / eye-only stereo variants were tested; old F-key tuning variants did not produce a correct final match and should not be repeated blindly.
+- NVAPI startup work showed that the game queried stereo enable state at boot in the tested oracle; post-start toggling did not change the observed schedule.
+- Beta/PDB archaeology produced ~12,851 FieldInfo candidates, ~1,313 validated classes and ~7,262 fields.
+- Preserved future direction: retail static RE -> exact camera/per-view constant buffer / renderer ownership -> same-frame reentry, not more broad tuning.
 
-## Next
-1. Consolidate the exact stereo scheduling/render-target evidence already gathered.
-2. Separate engine-camera control from eye-only stereo injection.
-3. Identify the smallest remaining fact that blocks a coherent same-frame stereo pair.
+## Resume protocol
+1. STATE SYNC first.
+2. Do not repeat closed F-key/NVAPI tuning experiments.
+3. Start from the preserved static/PDB corpus and map one exact retail camera/per-view or schedule target.
+4. One intrusive mutation at a time only after a concrete target exists.
+5. Preserve known-good baselines.
+
+See `docs/SYNC.md` for the frozen cross-branch snapshot.
