@@ -1,75 +1,89 @@
 # BF3VR — GATES
 
-Updated: 2026-08-24 from the master handoff.
+Updated: 2026-08-24 after importing post-handoff evidence through 2026-08-18.
 
 ## PROJECT STATUS
-**FROZEN / STOPPED.** No gate currently consumes research effort.
-
-The purpose of this file is to preserve the exact gate ladder at freeze time so a resumed branch does not reopen already-solved foundations.
+**ACTIVE — COLD/PASSIVE RESUME.**
 
 ## CLOSED / PROVEN FOUNDATION
 ### G0 — BF3 pixels to OpenXR
-**PROVEN.** x86 D3D11 -> x64 GPU transport -> OpenXR display already worked.
+**PROVEN.** x86 D3D11 -> x64 GPU transport -> OpenXR display works.
 
 ### G1 — Engine camera authority
 **PROVEN.** CameraEntityData + TakeControl, body-follow and HMD 6DoF reached the actual BF3 camera.
 
 ### G2 — Two-eye OpenXR capability
-**PROVEN capability.** Real two-eye projection layer and geometrically distinct eye imagery existed.
+**PROVEN capability.** Real two-eye projection layer and distinct eye imagery can reach OpenXR.
 
-### G3 — Temporal coherence of alternating-eye renderer
-**FAILED as final architecture.** Adjacent L/R frames carried different simulation/HMD pose sequences. AER remains proof only.
+### G3 — Alternating-eye-across-game-frames final architecture
+**FALSIFIED.** AER eyes can belong to different game/HMD moments.
 
 ### G4 — Full RenderView reentry at `+0x2A3020`
-**FALSIFIED.** Output looked like stretched/internal subpass rendering, not a complete second world render.
+**FALSIFIED.** Internal/subpass-like output, not a complete second world render.
 
-## LAST ACTIVE DEPTH-TRANSPORT LADDER
-### D0 — Build / preflight
-v2.3.3 reached PASS for preflight, x86 and XR64 build.
+### G5 — Native stereo requires more than Frostbite `stereoEnable`
+**PROVEN in Two-Key controls.** Phase B wrote `stereoEnable=true` but produced zero L/R eye switches and approximately control-level render work.
 
-### D1 — CameraEntity ACK
-Must retain proven center/body camera control.
+### G6 — Two-Key native same-Present scheduler
+**PROVEN STRONG CANDIDATE.** Phase C combined `stereoEnable=true` with forced NvAPI `IsActivated=true` and produced:
+- 4079 LEFT eye states
+- 4079 RIGHT eye states
+- 7750 opposite-eye transitions inside the same Present intervals
+- ~2x draws/present
+- ~2x depth clears/present
+- ~1.99x full-size RT binds/present.
 
-### D2 — Immutable center frame
-One exact producer generation must own color, depth, camera/projection metadata and depth semantic together.
+This proves native same-Present eye scheduling behavior. Exact final L/R image resources remain to be proven.
 
-### D3 — Full-resolution scene depth source
-Identify/select the main scene DSV for the immutable center frame.
+## CURRENT GATE — NATIVE EYE BOUNDARY PROVENANCE
+### N0 — Exhaust preserved evidence
+**ACTIVE NOW.** Mine Aug 16-18 Autopsy/Native-Stereo/Two-Key results for existing caller and RT/resource provenance.
 
-### D4 — Private typeless copy + typed SRV
-Source `R24G8_TYPELESS` -> private non-shared typeless resource -> `R24_UNORM_X8_TYPELESS` SRV.
+PASS: existing files already identify stable native L/R image resources and caller chains.
+FAIL: preserved corpus confirms scheduler behavior but contains no sufficient resource ownership proof.
 
-### D5 — GPU conversion + typed shared carrier
-Probe carriers:
-1. R32_FLOAT
-2. R16_UNORM
-3. R16_FLOAT
-4. R8G8B8A8_UNORM
+### N1 — Exact SetActiveEye / EYE_BOUNDARY caller provenance
+Required only if N0 does not close it.
 
-Latch `LINEAR_Z` for float carriers or `RAW_ZN` for UNORM fallback with the same frame generation.
+PASS: stable caller/stack landmarks identify native L/R boundary transitions.
 
-### D6 — FIRST_DEPTH_TRANSPORT
-Converted depth reaches the shared producer boundary.
+### N2 — Exact render-target/resource identity
+For each L/R boundary establish:
+- RTV/texture identity
+- dimensions/format/samples
+- full-size/main-view classification
+- draw interval ownership.
 
-### D7 — XR64 valid depth generation
-x64 side opens/caches the matching depth generation through the shared handle/keyed-mutex path.
+PASS: reproducible image-bearing LEFT and RIGHT resource identities exist.
 
-### D8 — Tether mapping
-Depth and immutable color/camera package remain generation-coherent.
+### N3 — Same simulation / center-pose generation
+Correlate the two native eye intervals with one simulation/render generation and one center camera/HMD pose.
 
-### D9 — Both XR eyes from same immutable frame
-No alternating game frames.
+PASS: no AER-style temporal mismatch.
 
-### D10 — Visible TETHERDEPTH proof
-Expected L/R diagnostic captures and marker.
+### N4 — Native L/R -> existing OpenXR bridge
+Copy exact native LEFT and RIGHT outputs into the already-proven x86->x64 shared-GPU/OpenXR transport.
 
-### D11 — Clean xrEndFrame
-Transport chain completes without breaking OpenXR frame submission.
+PASS:
+- native L -> XR L
+- native R -> XR R
+- same generation
+- stable geometric stereo
+- clean settings restore / sane monitor output.
+
+### N5 — VR integration cleanup
+Only after N4:
+- CameraEntity HMD/body authority
+- Quest eye projection mapping if required
+- deferred/shadow stability
+- weapon/viewmodel
+- controller/ballistics
+- regression/installer.
+
+## FALLBACK GATE — DEPTH REPROJECTION
+The v2.3.4 typed-depth path is preserved but **inactive** while native stereo remains viable.
+
+Reopen depth only if native L/R resource capture is falsified, unusable, or demonstrably more expensive than the fallback.
 
 ## CURRENT GATE
-**NONE while frozen.**
-
-## EXACT RESUME GATE
-Run verified `v2.3.4 SERVER NONBLOCK FIX` unchanged and inspect **D3-D7 first**.
-
-Do not move to warp quality, weapon/viewmodel, controllers or native-stereo archaeology until the depth-transport verdict is known.
+**N0/N1 — NATIVE EYE BOUNDARY PROVENANCE.**
