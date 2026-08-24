@@ -1,39 +1,56 @@
 # BF3VR — OPEN QUESTIONS
 
-Updated: 2026-08-24. Project remains FROZEN; questions are preserved for exact resume.
+Updated: 2026-08-24. Project is **ACTIVE — COLD/PASSIVE RESUME**.
 
-## Q1 — Did v2.3.4 typed depth transport ever run after the 2026-08-16 handoff?
-The master handoff records v2.3.4 as prepared/unrun. Before generating a new build, search preserved local/result archives for any later `BF3VR_V234_DEPTH_TRANSPORT_RESULT_*.zip` or equivalent evidence. If found, import its verdict first.
+## Q1 — What exact caller chain owns native `EYE_BOUNDARY`?
+The Two-Key result proves same-Present L/R eye-state transitions under the full gate, but the exact retail/VU caller/stack provenance around `SetActiveEye` still needs closure.
 
-## Q2 — Which full-resolution DSV is the correct immutable center-frame scene depth source?
-Only active if v2.3.4 reaches runtime and G3 fails. Do not broaden into a new renderer census unless the exact center-frame source remains unresolved.
+First search preserved Aug 16-18 result archives before creating a new observer.
 
-## Q3 — Which typed shared carrier actually works on the target D3D11/driver path?
-Prepared probe order:
-1. `R32_FLOAT`
-2. `R16_UNORM`
-3. `R16_FLOAT`
-4. `R8G8B8A8_UNORM`
+## Q2 — Which exact RTV/texture resources are the native LEFT and RIGHT image outputs?
+Need reproducible identity around each native eye interval:
+- resource/RTV pointer lineage
+- dimensions
+- DXGI format
+- MSAA/sample count
+- viewport
+- full-size/main-view classification
+- draw interval.
 
-Need actual `CheckFormatSupport` / CreateTexture2D HRESULT evidence. Float carriers use `LINEAR_Z`; UNORM fallback uses `RAW_ZN`.
+Eye-state labels alone are not enough to call the images captured.
 
-## Q4 — Once depth crosses x86 -> XR64, what are the exact BF3 depth semantics?
-Open only after G7 PASS. Resolve reverse-Z / raw Z / linear metric Z and matrix convention with numeric evidence from the same immutable frame.
+## Q3 — Do native L/R intervals share one simulation/render and center-pose generation?
+Same Present is a major improvement over AER, but final acceptance still requires one center simulation/HMD pose generation across both image-bearing native eye outputs.
 
-## Q5 — Can two XR eyes synthesized from one center color+depth frame achieve acceptable near-geometry/disocclusion quality?
-Open only after transport and depth semantics are proven. Expected remaining limits include holes, near objects, transparent particles and positional head motion.
+## Q4 — Can the exact native L/R surfaces be fed into the existing OpenXR bridge without rebuilding transport?
+Existing x86->x64 shared GPU/OpenXR infrastructure is already proven. The desired integration is source substitution, not a new compositor architecture.
 
-## Q6 — What is the final weapon/viewmodel ownership and stereo policy?
-World and weapon projection families differ. `Client:UpdateFirstPersonTransform` is not the proven visible weapon owner. Need a later owner/policy that preserves weapon scale/near/FOV independently from world-eye reconstruction.
+## Q5 — Does the native path produce acceptable Quest eye projection/FOV directly?
+Only after exact L/R surface capture. If native projection does not match Quest asymmetric FOV, determine the smallest engine/native projection policy without reopening broad matrix surgery.
 
-## Q7 — Does `AimDir + UseExternalAimDir` control final projectile/weapon direction end-to-end?
-Strong candidate only. Controller transport experiments do not prove final ballistics. Keep downstream of renderer/depth correctness.
+## Q6 — What is the retail runtime identity of the reverse-SDK RenderView layout?
+JetSpeedBF3 lineage suggests:
+- RenderViewDesc stereo separation/convergence at `+0x64/+0x68`;
+- RenderView matrix block and size `0x480`;
+- GameRenderViewParams current/previous views at `+0x000/+0x480`.
 
-## Q8 — Is Frostbite native stereo ever worth reopening?
-PDB/reflection strongly supports native stereo architecture, but dedicated-server byte transfer is dead and the historical NVAPI boot-gate did not enable Frostbite-side `StereoEnable`. Reopen only if a concrete retail/static target appears that is cheaper/stronger than the depth path.
+Need runtime object identity before using these as mutable retail fields.
+
+## Q7 — What is the final weapon/viewmodel ownership and stereo policy?
+World and weapon projection families differ. `Client:UpdateFirstPersonTransform` is not the proven visible weapon owner. Keep this downstream of native world-eye integration.
+
+## Q8 — Does `AimDir + UseExternalAimDir` control final projectile direction end-to-end?
+Strong candidate only. Controller transport exists, but final ballistics/visible weapon proof remains downstream.
 
 ## Q9 — What are the true modules/RVAs behind historical `+0x2A...` runtime labels?
-The small on-disk `vu.exe` makes blind RVA reuse unsafe. Any resumed causal patch must establish mapped image identity, allocation base, SizeOfImage, PE timestamp and true RVA first.
+Blind current-file RVA reuse remains unsafe. Any causal reuse needs mapped module identity, allocation base, SizeOfImage, PE timestamp and true RVA.
 
-## Q10 — Is there a reproducible historical GOLDEN with good sky + stereo that was not promoted into the repo?
-Old user-visible history includes variants where useful stereo and sky behavior existed separately or partially. No protected playable GOLDEN is currently canonical. Search the master corpus before declaring any old build a baseline.
+## Q10 — When should depth reprojection be reopened?
+Only if native L/R resource capture is falsified, unusable, or clearly more expensive than the preserved fallback.
+
+Fallback package:
+`BF3VR_OPENXR_SINGLE_FRAME_TETHER_DEPTH_v2.3.4_SERVER_NONBLOCK_FIX.zip`
+SHA256 `3a5e64c541b6369319c96774b940eea11fa4fa41ece2590ae0d8ea422f4e9e7d`.
+
+## Q11 — Is there a later boundary/provenance result already hidden in preserved Bloodhound archives?
+The corpus records FULL AUTOPSY results through `20260818_033428` and multiple native-stereo/depth-oracle result families. This is the immediate COLD question. If those files already contain EYE_BOUNDARY caller/resource evidence, do not repeat runtime work.
