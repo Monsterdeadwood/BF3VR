@@ -1,139 +1,154 @@
 # BF3VR State
 
-Updated: 2026-08-24 after cross-checking GitHub with preserved library evidence through 2026-08-18.
+Updated: 2026-08-25 after deeper Library/GitHub COLD recovery exposed substantial Aug 17-18 result lineage beyond the previously-normalized Two-Key state.
 
 ## STATUS
-**ACTIVE — COLD/PASSIVE RESUME.**
+**ACTIVE — COLD RESULT RECOVERY.**
 
-The project was explicitly resumed on 2026-08-24. Do not start a new intrusive LIVE until the current native-eye boundary gate is exhausted from preserved evidence.
+No new LIVE/BAT/DLL/oracle/probe is justified yet. Existing late BF3VR result artifacts remain unclassified and include experiments equivalent to or later than the previously proposed native-eye boundary observer.
 
-## LATEST STRONGEST RESULT
+## STRONGEST RECOVERED CAUSAL ANCHOR
 **`BF3VR_TWO_KEY_NATIVE_STEREO_RESULT_20260818_022103.zip`**
 
-`BF3VR TWO-KEY NATIVE STEREO ORACLE v0.1.0` tested one causal question with three phases:
+Three-phase oracle:
+- A: Frostbite stereo OFF.
+- B: `DxDisplaySettings.stereoEnable=true`, NvAPI activation not forced.
+- C: `stereoEnable=true` plus forced NvAPI `IsActivated=true`.
 
-- A CONTROL: `DxDisplaySettings.stereoEnable=false`, NvAPI `IsActivated` not forced.
-- B ENGINE: `stereoEnable=true`, NvAPI activation not forced.
-- C FULL: `stereoEnable=true` plus forced NvAPI `IsActivated=true`.
-
-No OpenXR, CameraEntity, AER or matrix patch was active in this oracle.
-
-### Causal result
-A and B remained effectively single-render:
-- B eye switches L/R = `0/0`;
-- B render-work ratios stayed approximately `1.00x` control.
-
-C activated a qualitatively different scheduler:
-- `nvSetEyeL=4079`
-- `nvSetEyeR=4079`
-- `eyeOppositeSamePresent=7750`
-- `PhaseC_ForcedIsActivated=408`
-- draws/present ~`2.00x` control
-- clearDS/present ~`2.00x`
-- fullRT/present ~`1.99x`
+Causal result:
+- B eye selections L/R = `0/0`, render-work ~1x control.
+- C `nvSetEyeL=4079`, `nvSetEyeR=4079`.
+- C `eyeOppositeSamePresent=7750`.
+- draws/present ~2.00x control.
+- clearDS/present ~2.00x.
+- full RT binds/present ~1.99x.
 
 Recorded verdict:
 `TWO_KEY_NATIVE_SAMEFRAME_DUAL_EYE_STRONG_CANDIDATE`.
 
-### What this proves
-In the tested VU/BF3 runtime, **both** Frostbite runtime stereo enablement and an activated NV stereo gate are jointly sufficient to make the renderer enter LEFT/RIGHT eye states inside the same Present interval while major render-work metrics approximately double.
+This is strong causal evidence that the tested BF3/VU renderer contains a native same-Present dual-eye scheduler path when BOTH Frostbite stereo enablement and the activated NV stereo gate are present.
 
-This is strong causal proof of a **native same-Present dual-eye scheduler path**.
+It is not by itself a finished VR renderer proof.
 
-### What this does NOT yet prove
-It does not yet prove that:
-- the exact L/R color resources have been identified;
-- those resources contain the final world images we want;
-- both eye outputs share the exact same simulation/center-pose generation;
-- the images have already been transported into OpenXR correctly.
+## CRITICAL NEW RECOVERY: THE PREVIOUS CURRENT GATE HAD ALREADY BEEN TESTED
+The previous GitHub gate was `NATIVE EYE BOUNDARY PROVENANCE`. Deeper corpus recovery shows that this line already continued after Two-Key.
 
-Therefore do not call native stereo “finished” yet.
+Existing post-Two-Key lineage includes:
+- `BF3VR_NATIVE_EYE_BOUNDARY_RESULT_20260818_031311`
+- `BF3VR_HARDPATCH_SCHEDULER_LOCATOR_v0.1.0`
+- `BF3VR_RENDER_OWNER_ABI_RESULT_20260818_034635.zip`
+- `BF3VR_NATIVE_EYE_OUTPUT_CAPTURE_RESULT_20260818_040514.zip`
+- `BF3VR_NATIVE_EYE_PAIR_CAPTURE_v0.3.1_PATCH_WINDOWS_SAFE`
+- later `BF3VR_RENDER_OWNER_ABI_RESULT_20260818_133837.zip`
 
-## SUPERSEDED PREVIOUS CURRENT GATE
-The 2026-08-16 master handoff ended at prepared `v2.3.4 SERVER NONBLOCK FIX` typed-depth transport. That remains a viable fallback architecture, but it is **no longer the primary current gate** because the later 2026-08-18 two-key result exposed a stronger native same-frame renderer path.
+The output-capture result tree is known to contain `EYE_OUTPUT_NATIVE.log`, `SUMMARY_FIRST.txt`, scheduler source, VEXT logs and build/injection evidence.
 
-Preserved exact v2.3.4 package identity:
-`BF3VR_OPENXR_SINGLE_FRAME_TETHER_DEPTH_v2.3.4_SERVER_NONBLOCK_FIX.zip`
-SHA256 `3a5e64c541b6369319c96774b940eea11fa4fa41ece2590ae0d8ea422f4e9e7d`.
+Therefore another native-eye boundary/output/pair observer is **STOP PATH** until these existing results are recovered and classified.
 
-Do not run it before the native-eye path is falsified or becomes more expensive than the fallback.
+## CRITICAL NEW RECOVERY: FULL VR RESULT LINEAGE EXISTS
+Actual later integrated runtime result trees exist for:
+- `BF3VR_FULL_VR_V42_RESULT_20260817_004216.zip`
+- `BF3VR_FULL_VR_V43_RESULT_20260817_010003.zip`
+- `BF3VR_FULL_VR_V431_RESULT_20260817_011423.zip`
+- `BF3VR_FULL_VR_V50_RESULT_20260817_014548.zip`
 
-## LATER BLOODHOUND / AUTOPSY EVIDENCE
-Preserved corpus contains post-master-handoff BF3 work including:
-- `RUN_FULL_AUTOPSY_V11_TURBO_20260817_053402`
-- `BF3VR_BLOODHOUND_FULL_AUTOPSY_TURBO_RESULT_20260817_055341.zip`
-- `...154628.zip`
-- `...162841.zip`
-- `...171519.zip`
-- `...195110.zip`
-- `...20260818_033428.zip`
-- RenderView depth-oracle result families
-- native-stereo gate result families
-- `BF3VR_TWO_KEY_NATIVE_STEREO_RESULT_20260818_010418`
-- `BF3VR_TWO_KEY_NATIVE_STEREO_RESULT_20260818_022103.zip`
+Package/source lineage:
+- `BF3VR_FULL_VR_v4.2_VISUAL_GEOMETRY_FIX_ONECLICK`
+- `BF3VR_FULL_VR_v4.3_PROVEN_HEAD_RIGHT_VIEWMODEL_ONECLICK`
+- `BF3VR_FULL_VR_v4.3.1_OBSERVER_CORE_FIX_ONECLICK`
+- `BF3VR_FULL_VR_v5.0_REAL_GEOMETRY_STEREO_RIGHT_HAND_ONECLICK`
 
-One observed `FULL AUTOPSY v1.1.5 HARD RESUME` run successfully reused the exact static corpus, loaded VeniceEXT and launched the graphical client, but its runtime tracer injection failed in `Inject-Early.ps1` with repeated `IndexOutOfRangeException`. That is an infrastructure failure, not renderer falsification.
+The later result trees include combinations of:
+- `BF3VR_NATIVE.log`
+- `BF3VR_XR64.log`
+- `BF3VR_XR64.stderr.log`
+- `FULLVR_STATUS.txt`
+- `INJECT.log`
+- VU logs
+- `XR_EYE_CAPTURES`
+- source snapshots
+- postmortem notes.
+
+Important: package names such as `PROVEN` or `REAL_GEOMETRY_STEREO_RIGHT_HAND` are not scientific verdicts. The actual result/status/log content remains to be recovered before promoting claims.
+
+## KNOWN V4.0 RESULT
+Earlier v4.0 run at `20260816_235950` is explicitly **PARTIAL**:
+- OPENXR_SESSION=NO
+- TARGET_SWAPCHAIN=NO
+- CENTER_CAMERA=NO
+- SCENE_DEPTH_SELECTED=NO
+- CENTER_FRAME_PUBLISHED=NO
+- VR_VISIBLE=NO
+- SAME_TICK_DEPTH_STEREO=NO
+- TEMPORAL_COHERENCE=NO
+- RIGHT_CONTROLLER_ACTIONS=NO
+- RIGHT_CONTROLLER_POSE=NO
+- RIGHT_HAND_WEAPON_OFFSET_BOUND=NO
+- RIGHT_ENGINE_AIM_BOUND=NO
+
+This v4.0 verdict must NOT be projected onto v4.2/v4.3/v4.3.1/v5.0.
+
+## ADDITIONAL LATE AUG 17 RESULTS EXIST
+Corpus also preserves later v1.24 families including:
+- `BF3VR_NATIVE_MVP_RESULT_V124_TRUE_STEREO_SHADOW_SAFE_run_v124_true_stereo_20260817_164231.zip`
+- `BF3VR_NATIVE_MVP_RESULT_V124_INVVP_CLOSURE_20260817_172925.zip`
+- `BF3VR_NATIVE_MVP_RESULT_V124_CAUSAL_FORCE_20260817_183956.zip`
+
+The causal-force result is large (~249.64 MiB in the recovered inventory) and includes extensive XR eye captures. These must also be classified before declaring the native/full-VR lineage exhausted.
 
 ## PROVEN FOUNDATION — DO NOT REDISCOVER
-- Venice Unleashed build 20939 / VeniceEXT 1.16.0 research baseline.
-- x86 D3D11 -> x64 shared GPU -> OpenXR color transport.
-- true two-eye OpenXR projection capability.
-- `CameraEntityData -> CreateEntity -> Init -> TakeControl` camera authority.
-- body-follow + HMD yaw/pitch/roll/XYZ.
-- head bone 45 hide.
-- 0x160 / 352-byte main camera packet and dependent matrix families.
-- downstream PS/VS/CS inverse-VP/deferred families.
-- AER can produce eye geometry but adjacent-frame eye pairing is not final stereo.
+- BF3/VU x86 D3D11 -> x64/OpenXR display path works.
+- A historical handoff explicitly records real BF3 frames submitted to Quest/OpenXR; early v1.7 mono-in-VR was visually confirmed.
+- CameraEntityData / TakeControl controls the actual BF3 camera.
+- body-follow + HMD yaw/pitch/roll/XYZ works.
+- head bone 45 hide works.
+- true two-eye OpenXR projection infrastructure exists.
+- main 0x160 / 352-byte camera packet and dependent matrix families were mapped.
+- downstream PS/VS/CS inverse-VP/deferred families were identified.
+- adjacent-frame AER is not coherent production stereo.
 - `+0x2A3020` is not a full RenderView reentry.
 
 ## REVERSE-SDK STRUCTURAL MAP
-Preserved JetSpeedBF3 reverse-SDK lineage gives a **candidate structure map**, not retail-runtime proof:
+JetSpeedBF3 is lineage/candidate evidence only, not retail address proof.
 
-`RenderViewDesc`:
-- `+0x00` transform
-- `+0x48` fovY
-- `+0x50` nearPlane
-- `+0x54` farPlane
-- `+0x58` aspect
-- `+0x64` stereoSeparation
-- `+0x68` stereoConvergence
-- `+0x6C` viewportOffset
-- `+0x74` viewportScale
+RenderViewDesc candidate:
+- stereoSeparation `+0x64`
+- stereoConvergence `+0x68`
 
-`RenderView` candidate layout:
-- `+0x000` RenderViewDesc
-- `+0x080` dirtyFlags
-- `+0x1F0` fovX
-- `+0x200` viewMatrix
-- `+0x240` viewMatrixTranspose
-- `+0x280` viewMatrixInverse
-- `+0x2C0` projectionMatrix
-- `+0x300` viewMatrixAtOrigin
-- `+0x340` projectionMatrixTranspose
-- `+0x380` projectionMatrixInverse
-- `+0x3C0` viewProjectionMatrix
-- `+0x400` viewProjectionMatrixTranspose
-- `+0x440` viewProjectionMatrixInverse
-- candidate size `0x480`.
+RenderView candidate:
+- viewMatrix `+0x200`
+- projectionMatrix `+0x2C0`
+- viewProjectionMatrix `+0x3C0`
+- candidate size `0x480`
 
-`GameRenderViewParams` candidate layout:
-- `+0x000` current RenderView
-- `+0x480` previous RenderView
-- `+0x900` secondaryStreamingView
-- `+0xD80` secondaryStreamingViewEnable
-- `+0xD90` firstPersonTransform.
+Use this only to interpret recovered runtime ownership/provenance. Never transplant old absolute addresses blindly.
 
-Use this only to interpret runtime provenance. Do not transplant old absolute addresses.
+## PRESERVED FALLBACK
+`BF3VR_OPENXR_SINGLE_FRAME_TETHER_DEPTH_v2.3.4_SERVER_NONBLOCK_FIX.zip`
+SHA256 `3a5e64c541b6369319c96774b940eea11fa4fa41ece2590ae0d8ea422f4e9e7d`.
+
+Depth reprojection remains fallback only. Do not run it while stronger native/full-VR result evidence remains unclassified.
 
 ## CURRENT FINALISTS
-1. **Native Two-Key same-Present renderer path** — PRIMARY.
-2. Existing x86->x64 OpenXR shared-GPU bridge — integration destination once native L/R surfaces are identified.
-3. v2.3.4 center-color+depth reprojection — FALLBACK only if native output capture fails or is unsuitable.
+Not yet recomputed. The previous ranking is suspended until late-result recovery is complete.
+
+Candidate architectural families to compare after recovery:
+1. Two-Key native same-Present scheduler + captured native eye outputs.
+2. Later FULL VR v4.2-v5.0 integrated branch.
+3. late v1.24 true-stereo / INVVP / causal-force branch.
+4. v2.3.4 color+depth reprojection fallback.
 
 ## CURRENT GATE
-**NATIVE EYE BOUNDARY PROVENANCE**
+**RECOVER AND CLASSIFY THE LATEST EXISTING BF3VR RESULTS BEFORE ANY NEW LIVE.**
 
-`two-key scheduler PASS -> exact EYE_BOUNDARY caller chains -> exact L/R render-target/resource identities -> same simulation/center-pose correlation -> bind exact native L/R outputs to existing OpenXR transport`
+Required recovery targets:
+1. V42/V43/V431/V50 `FULLVR_STATUS.txt` and related native/XR logs.
+2. `V41_VISUAL_FAILURE_ROOT_CAUSE.txt`, `V42_CAMERA_REGRESSION_POSTMORTEM.txt`, `V431_FAILURE_POSTMORTEM.txt`, `V4_0_1_RESULT_REVIEW_AND_V41_FIX.txt`.
+3. native-eye boundary/output/pair/ABI summaries.
+4. late v1.24 true-stereo/INVVP/causal-force verdicts and eye captures.
+5. user-visible headset observations tied to those exact runs.
+
+After that: `SYNC -> classify PROVEN/FALSIFIED/SUPPORTED -> recompute finalists -> define one missing fact -> only then decide whether LIVE is justified`.
 
 ## NEXT
-See `docs/NEXT.md`.
+See `docs/NEXT.md` and `research/LATE_RESULT_RECOVERY_20260825.md`.
