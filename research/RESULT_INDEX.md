@@ -1,35 +1,85 @@
 # BF3VR — RESULT INDEX
 
-Project status: **FROZEN / STOPPED**. Updated 2026-08-24 from the normalized 2026-08-16 master handoff.
+Project status: **ACTIVE — COLD/PASSIVE RESUME**. Updated 2026-08-24 with preserved evidence through 2026-08-18.
 
-## Authority
-Primary deep archive:
+## LATEST STRONGEST RESULT — 2026-08-18
+### `BF3VR_TWO_KEY_NATIVE_STEREO_RESULT_20260818_022103.zip`
+**Class:** STRONG CAUSAL NATIVE SAME-PRESENT DUAL-EYE CANDIDATE.
+
+Three phases isolated the two gates:
+- A: engine stereo OFF, NV activation not forced.
+- B: engine stereo ON, NV activation not forced.
+- C: engine stereo ON, NV activation forced ON.
+
+B stayed effectively mono: no L/R eye switches and ~1x control render work.
+
+C produced:
+- L/R eye states `4079/4079`;
+- opposite-eye same-Present transitions `7750`;
+- ~2x draws/present;
+- ~2x depth clears/present;
+- ~1.99x full-size RT binds/present.
+
+Verdict: `TWO_KEY_NATIVE_SAMEFRAME_DUAL_EYE_STRONG_CANDIDATE`.
+
+Next: exact `EYE_BOUNDARY` caller chain + L/R RT/resource identity, then bind those exact native outputs to the existing OpenXR transport.
+
+## 2026-08-18 / 2026-08-17 — preserved Bloodhound result family
+The preserved corpus records these result archives as evidence to mine before any new LIVE:
+- `BF3VR_BLOODHOUND_FULL_AUTOPSY_TURBO_RESULT_20260818_033428.zip`
+- `BF3VR_BLOODHOUND_FULL_AUTOPSY_TURBO_RESULT_20260817_195110.zip`
+- `...171519.zip`
+- `...162841.zip`
+- `...154628.zip`
+- `...055341.zip`
+
+Also preserved:
+- `BF3VR_BLOODHOUND_NATIVE_STEREO_GATE_RESULT_20260816_170357.zip`
+- V02/V03/V04/V051/V052/V061 native-stereo gate result families
+- `BF3VR_BLOODHOUND_RENDERVIEW_DEPTH_ORACLE_V102_RESULT_20260816_203648.zip`
+- `BF3VR_BLOODHOUND_RENDERVIEW_DEPTH_ORACLE_V110_RESULT_20260816_205303.zip`
+- `BF3VR_TWO_KEY_NATIVE_STEREO_RESULT_20260818_010418`
+
+These names are evidence of preserved local result artifacts, not automatic scientific verdicts. Import conclusions only after reading their contents.
+
+## 2026-08-17 — FULL AUTOPSY v1.1.5 HARD RESUME
+**Static run:** `RUN_FULL_AUTOPSY_V11_TURBO_20260817_053402`
+**Class:** STATIC CORPUS REUSE SUCCESS / RUNTIME INJECTOR FAILURE.
+
+The resume located exact beta/PDB/IDB assets, reused an existing x86 build, loaded the VeniceEXT module, initialized the server and found graphical VU client PID 24808. Injection failed repeatedly in `Inject-Early.ps1` with `IndexOutOfRangeException`; original state was restored. No renderer hypothesis should be marked FAIL from this run.
+
+## Reverse-SDK RenderView layout evidence
+`BF3VR_HOTSET_REPAIR_v1.2.bat` reconstructs a JetSpeedBF3-derived relative layout including:
+- `RenderViewDesc +0x64 stereoSeparation`, `+0x68 stereoConvergence`;
+- RenderView matrices `+0x200..+0x440`;
+- candidate size `0x480`;
+- GameRenderViewParams current/previous views at `+0x000/+0x480`.
+
+Class: **SOURCE/LINEAGE CANDIDATE**, not retail runtime proof.
+
+## Primary deep archive — 2026-08-16
 `BF3VR_MASTER_HANDOFF_FULL_20260816.md`
 SHA256 `8F70FD7389BFB86169308AC2ADBCFA769218D47714497F83845DB1D9BCF90D85`
 20,979,007 bytes / 335,611 lines.
 
-This repository stores normalized state, not the entire 20 MB appendix payload.
+The master handoff remains authority for pre-Aug-17 history but is superseded for CURRENT GATE by later runtime results.
 
 ## 2026-08-13 — VeniceEXT Camera Probe EXP01
 **Artifact:** `BF3VR_VU_EXP01_KEYED_RESULT_20260813_035946.zip`
 **Class:** PROVEN CAMERA-CONTROL BASELINE.
 
-CameraEntity control was exercised across world/local translation, yaw/pitch/roll and FOV stages. Establishes a real engine-camera control surface; does not prove final stereo scheduling.
-
 ## v1.8 / v1.9 — GPU/OpenXR bridge
 **Class:** PROVEN INFRASTRUCTURE.
 
-World-locked OpenXR display plus x86 D3D11 -> x64 GPU transport. Historical v1.9.1 is an important parent with named shared texture and keyed-mutex synchronization.
+World-locked OpenXR display plus x86 D3D11 -> x64 GPU transport with keyed/shared resources.
 
 ## v1.10 — CAMERA / PROJECTION DISCOVERY
 **Class:** PASSIVE DISCOVERY.
 
-Read-only D3D11 hooks/census identified camera/projection packet candidates and led to the 0x160 camera packet model.
+Led to the 0x160 camera packet model.
 
 ## v1.12.2 / v1.12.3 — CameraEntity HMD center / body follow
 **Class:** PROVEN CAMERA/BODY 6DoF.
-
-Camera follows soldier; HMD rotation/translation reaches actual BF3 camera. Do not rediscover CameraEntity ownership.
 
 ## v1.12.4 — self-body
 **Class:** PROVEN NARROW RESULT.
@@ -37,104 +87,40 @@ Camera follows soldier; HMD rotation/translation reaches actual BF3 camera. Do n
 Head bone 45 can be hidden.
 
 ## v1.12.5 — FirstPersonTransform oracle
-**Class:** NEGATIVE.
-
-Large synthetic transform changes did not move visible weapon/viewmodel as predicted. Not the proven final weapon owner.
+**Class:** NEGATIVE as visible weapon owner.
 
 ## v1.15 family — true two-eye OpenXR
-**Class:** PROVEN CAPABILITY.
-
-Two-eye `XrCompositionLayerProjection` exists and distinct eye geometry reaches OpenXR.
+**Class:** PROVEN TRANSPORT/PROJECTION CAPABILITY.
 
 ## AER / alternating-eye renderer
 **Class:** CAPABILITY PROOF + FINAL-PATH FALSIFICATION.
 
-Depth/parallax can be visible, but L/R were rendered from different game/HMD moments. Example preserved mismatch: LEFT poseSeq 3998 vs RIGHT poseSeq 4246. Final AER architecture closed.
+Distinct eye geometry exists, but adjacent game-frame pairing is temporally incoherent.
 
-## 2026-08-14/15 — v1.20 stereo coherence family
-**Artifact:** `BF3VR_NATIVE_MVP_RESULT_v1_20_STEREO_COHERENCE_20260814_235058.zip`
-**Class:** INCOMPLETE / NOT FINAL.
-
-Historical logs include repeated `COHERENCE_END ... state=INCOHERENT` markers. Later pair-pose work superseded broad tuning.
-
-## v1.23 / v1.24 — PAIR-POSE LATCH
+## v1.20 / v1.23 / v1.24 coherence family
 **Class:** IMPORTANT SCHEDULING EVIDENCE / NOT FINAL.
 
-v1.23 exposed pose mismatch across adjacent eyes. v1.24 latched one tracking sample across LEFT+RIGHT and rejected mixed-pose pairs. Did not become accepted final renderer.
+## v1.22 downstream coherent-eye family
+**Class:** STRONG CAUSAL DEFERRED-CAMERA EVIDENCE.
 
-## v1.22 — downstream coherent-eye family
-**Class:** STRONG CAUSAL EVIDENCE.
+Main + CS + PS + VS eye state reached; shadows improved.
 
-`ordinal 6 / NEAREST_PRE_CS` reached main + CS + PS + VS eye state and `FIRST_FULL_COHERENT_EYE_READY`; shadows improved. Supports downstream inverse-VP/deferred state as a real stereo artifact contributor.
+## `+0x2A3020` reentry
+**Class:** FALSIFIED as full RenderView/world reentry.
 
-## `+0x2A3020` reentry experiment
-**Class:** FALSIFIED.
-
-Stretched/incomplete subpass-like output; not full RenderView/world reentry.
-
-## Right controller aim proof v1.0.1
+## Controller external-aim family
 **Class:** PARTIAL / DOWNSTREAM.
 
-Quest RIGHT pose -> OpenXR x64 helper -> UDP 32182 -> VeniceEXT external aim path (`AimDir` / `UseExternalAimDir`). No final ballistics or visible weapon ownership proof.
+## Beta/PDB archaeology
+**Class:** STATIC CANDIDATE GENERATOR.
 
-## NVAPI STEREO BOOT GATE ORACLE v1.0 / v1.1.0
-**Class:** PROVEN BOOT-PATH OBSERVATION / CLOSED AS SUFFICIENT SOLUTION.
+~12,851 FieldInfo candidates, ~1,313 validated classes, ~7,262 fields.
 
-BF3 queried stereo enable at startup; post-start toggles did not alter the tested schedule. Does not falsify Frostbite native stereo architecture because Frostbite-side `StereoEnable` remained separate.
+## v2.2 -> v2.3.4 depth transport
+**Class:** PRESERVED FALLBACK.
 
-## Beta/PDB reflection archaeology
-**Tools:** `BF3VR_PDB_ORACLE v0.1.0`, `JUL13 XREF ORACLE v1.1.0`, `REFLECTION ORACLE v2.0.0 -> v2.0.1`.
-**Class:** STATIC / CANDIDATE GENERATOR.
+Exact package:
+`BF3VR_OPENXR_SINGLE_FRAME_TETHER_DEPTH_v2.3.4_SERVER_NONBLOCK_FIX.zip`
+SHA256 `3a5e64c541b6369319c96774b940eea11fa4fa41ece2590ae0d8ea422f4e9e7d`.
 
-Preserved scale:
-- ~12,851 FieldInfo candidates
-- ~1,313 validated classes
-- ~7,262 fields
-
-Dedicated-server renderer bodies are often stubs; use names/signatures, not byte transfer.
-
-## Porous ingest
-**Artifact:** `_POROUS_OUT/BF3VR_POROUS_RESULT_20260814_201811.zip`
-**Class:** SUPPORTING CORPUS.
-
-## Total Recon / Bloodhound / Observatory
-**Class:** FROZEN INFRASTRUCTURE / ARCHIVE.
-
-Useful corpus and narrow passive tooling, but not the primary current path.
-
-Historical static run reference:
-`RESULTS/RUN_FULL_AUTOPSY_V11_TURBO_20260817_053402`.
-
-## v2.2.0 OBSERVATORY_DEEP
-**Class:** PROVEN PARENT / DEPTH BLOCKER DISCOVERY.
-
-Observed direct shared depth failure:
-`DEPTH_SHARED_CREATE_FAILED 2560x1440 srcFmt=44 shareFmt=44 hr=0x80070057`.
-Format 44 = `R24G8_TYPELESS`.
-
-## v2.3.0 DEPTH_TRANSPORT
-**Class:** NOT TESTED.
-
-x86 build failed (`snprintf_s`, missing `V2ReleaseDepthSource`).
-
-## v2.3.1 BUILD/RUNNER FIX
-**Class:** NOT TESTED.
-
-Native compile fixed; preflight broke because delayed expansion corrupted PowerShell regex syntax.
-
-## v2.3.2 PREFLIGHT FIX
-**Class:** BUILD PROGRESS / RUNTIME NOT TESTED.
-
-Preflight PASS, x86 PASS, XR64 project compile failed on two source-level issues.
-
-## v2.3.3 XR64 BUILD FIX
-**Class:** INFRASTRUCTURE PASS / DEPTH HYPOTHESIS NOT TESTED.
-
-Proved preflight, x86 build, XR64 build and XR session creation. Runner then blocked graphical client launch on a fresh server-log/Zeus gate. Server log remained 0 bytes.
-
-## v2.3.4 SERVER NONBLOCK FIX
-**Class:** PREPARED / UNRUN in the master handoff.
-
-Renderer/depth/XR code unchanged from v2.3.3. Runner changed only to launch client after a 7-second server warmup regardless of log/Zeus state.
-
-**Exact resume target:** recover/verify package identity, run unchanged, collect `BF3VR_V234_DEPTH_TRANSPORT_RESULT_*.zip`, inspect depth gates D3-D7 first.
+The depth route was the 2026-08-16 current gate, but the later native Two-Key result supersedes it as primary architecture.
