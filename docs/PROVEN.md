@@ -1,14 +1,33 @@
 # BF3VR — PROVEN
 
-Updated: 2026-08-24 from `BF3VR_MASTER_HANDOFF_FULL_20260816.md`.
+Updated: 2026-08-24 from the 2026-08-16 master handoff plus preserved runtime evidence through 2026-08-18.
 
-## Environment / runtime lineage
-- Battlefield 3 / Frostbite 2.
-- Venice Unleashed research baseline: build 20939.
-- VeniceEXT: 1.16.0.
-- Render API: D3D11.
-- Meta Quest 3 / Quest Link.
-- Windows 10 x64.
+## Native Two-Key same-Present scheduler — strongest latest proof
+Artifact: `BF3VR_TWO_KEY_NATIVE_STEREO_RESULT_20260818_022103.zip`.
+Oracle: `BF3VR TWO-KEY NATIVE STEREO ORACLE v0.1.0`.
+
+Three causal phases were executed with no OpenXR, CameraEntity, AER or matrix patch:
+- A: `stereoEnable=false`, no forced NvAPI activation.
+- B: `stereoEnable=true`, no forced NvAPI activation.
+- C: `stereoEnable=true` plus forced NvAPI `IsActivated=true`.
+
+Runtime settings were writable and restored after the test.
+
+Observed controls:
+- B produced L/R eye switches `0/0` and approximately control-level render work.
+
+Observed full gate:
+- `nvSetEyeL=4079`
+- `nvSetEyeR=4079`
+- `eyeOppositeSamePresent=7750`
+- `PhaseC_ForcedIsActivated=408`
+- draws/present ~2.00x control
+- clearDS/present ~2.00x control
+- fullRT/present ~1.99x control
+
+**PROVEN causal statement:** in the tested BF3/VU runtime, Frostbite `stereoEnable=true` by itself is insufficient, but combining it with an activated NV stereo gate causes the renderer to enter alternating LEFT/RIGHT eye states inside the **same Present interval**, accompanied by approximately doubled independent render-work metrics.
+
+Status remains `SAMEFRAME_DUAL_EYE_STRONG_CANDIDATE`, not finished VR: exact L/R image resources and their simulation/pose identity are still open.
 
 ## Engine camera ownership
 Working chain:
@@ -24,7 +43,7 @@ Proven behavior:
 Historical visual/runtime basis: v1.12.x camera family, especially v1.12.2/v1.12.3.
 
 ## x86 -> x64 -> OpenXR GPU color transport
-The project already proved that BF3 x86 D3D11 output can cross into a separate x64 OpenXR side and display through Quest/OpenXR.
+BF3 x86 D3D11 output can cross into a separate x64 OpenXR side and display through Quest/OpenXR.
 
 Historical v1.9.1 baseline included:
 - named D3D11 shared texture transport;
@@ -38,7 +57,7 @@ Do not reopen “can BF3 pixels reach OpenXR?” as a research question.
 ## True two-eye OpenXR projection path
 The v1.15 family established a real two-eye `XrCompositionLayerProjection` path. Geometrically distinct eye images were produced and delivered to OpenXR.
 
-This proves stereo geometry capability, but not that the historical alternating-eye schedule was temporally coherent.
+This proves OpenXR stereo transport capability, independent of whether a particular BF3 renderer schedule is coherent.
 
 ## Main 352-byte D3D11 camera packet
 Historical runtime attribution:
@@ -54,7 +73,7 @@ Numerically correlated layout:
 - `+0xF0` Projection*rotation-only-view `float4x4`
 - `+0x140` camera world position
 
-Engineering consequence: a coherent eye patch must update dependent camera matrices and camera position together. Patching only View is not a valid final design.
+A coherent eye patch must update dependent camera matrices and camera position together. Patching only View is not a valid final design.
 
 Caution: `+0x2A...` are historical runtime labels, not automatically reusable RVAs of the small on-disk `vu.exe`. Future runtime attribution must record allocation base, mapped image path, SizeOfImage, PE timestamp and true RVA.
 
@@ -73,15 +92,15 @@ CS family:
 - interesting matrix `+0x000`
 - CS0
 
-These chains carried literal/near-literal inverse(ViewProjection)-type state in historical experiments. v1.22 `ordinal 6 / NEAREST_PRE_CS` reached main + CS + PS + VS eye mutation and emitted `FIRST_FULL_COHERENT_EYE_READY`; shadows improved. This strongly links downstream inverse-VP state to deferred/light/shadow stereo artifacts.
+v1.22 `ordinal 6 / NEAREST_PRE_CS` reached main + CS + PS + VS eye mutation and emitted `FIRST_FULL_COHERENT_EYE_READY`; shadows improved. This strongly links downstream inverse-VP state to deferred/light/shadow stereo artifacts.
 
 ## AER value retained
 Alternating-eye rendering proved:
 - LEFT and RIGHT geometrically distinct images can be rendered;
 - the two images can reach OpenXR;
-- binocular depth/parallax can be visible when temporal mismatch is hidden by closing one eye.
+- binocular depth/parallax can be visible.
 
-Only those capabilities are PROVEN. AER itself is not the final renderer.
+AER itself is not the final renderer because adjacent game frames were temporally incoherent.
 
 ## Self-body
 Head bone 45 hide is proven in the self-body branch.
@@ -98,7 +117,7 @@ Reflection retained:
 `weaponTransform` remains useful as a read-only muzzle/aim oracle. End-to-end controller ballistics and visible weapon ownership are not yet proven.
 
 ## Frostbite native-stereo architecture vocabulary
-Open Beta PDB/reflection strongly supports the existence of these architecture concepts:
+Open Beta PDB/reflection supports these architecture concepts:
 - `WorldViewStereoMode`
 - `WorldViewDesc`
 - `WorldRenderModule::setupViews`
@@ -111,7 +130,17 @@ Open Beta PDB/reflection strongly supports the existence of these architecture c
 - `ClientCameraManager::buildRenderViewParams`
 - `WorldRenderer::drawRootView`
 
-This is architecture/name evidence, not reusable retail addresses.
+The Two-Key runtime result upgrades this from merely architectural vocabulary: a native eye-state scheduler is now causally observed in retail/VU runtime, although exact image resource ownership remains open.
+
+## Reverse-SDK RenderView structure — lineage evidence
+JetSpeedBF3 reverse-SDK lineage preserves a useful relative layout candidate:
+- `RenderViewDesc +0x64 stereoSeparation`
+- `+0x68 stereoConvergence`
+- RenderView matrices at `+0x200..+0x440`
+- candidate RenderView size `0x480`
+- GameRenderViewParams current/previous RenderView at `+0x000/+0x480`.
+
+Treat this as source/lineage evidence until retail runtime object identity is established.
 
 ## Beta/PDB archaeology corpus
 Preserved reflection scale:
@@ -119,15 +148,9 @@ Preserved reflection scale:
 - ~1,313 validated classes;
 - ~7,262 fields.
 
-The Open Beta server PDB remains valuable as a dictionary of Frostbite names/signatures and conceptual call chains.
+The Open Beta server PDB remains valuable as a dictionary of Frostbite names/signatures and conceptual call chains. Server renderer bodies are not trusted for byte transfer.
 
-## Depth-transport precursor facts
-In v2.2, direct creation/sharing of the tested `R24G8_TYPELESS` path failed with `hr=0x80070057 (E_INVALIDARG)` at 2560x1440. This causally motivated the v2.3 private-typeless -> typed-carrier design.
+## Depth fallback precursor facts
+In v2.2, direct creation/sharing of the tested `R24G8_TYPELESS` path failed with `hr=0x80070057 (E_INVALIDARG)` at 2560x1440. This motivated the private-typeless -> typed-carrier design.
 
-The v2.3.3 run proved build/orchestration progress only:
-- preflight PASS;
-- x86 build PASS;
-- XR64 build PASS;
-- XR session created.
-
-It did not test runtime depth transport because the game client was never launched.
+The exact prepared v2.3.4 package remains preserved as fallback, but the later Two-Key native scheduler result is now the primary path.
