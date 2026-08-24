@@ -1,131 +1,139 @@
 # BF3VR State
 
-Updated: 2026-08-24 from the 20,979,007-byte master handoff `BF3VR_MASTER_HANDOFF_FULL_20260816.md` (SHA256 `8F70FD7389BFB86169308AC2ADBCFA769218D47714497F83845DB1D9BCF90D85`).
+Updated: 2026-08-24 after cross-checking GitHub with preserved library evidence through 2026-08-18.
 
 ## STATUS
-**FROZEN / STOPPED.** BF3VR remains intentionally inactive. This sync restores the exact technical state at freeze time; it does not spend new LIVE budget.
+**ACTIVE — COLD/PASSIVE RESUME.**
 
-## LATEST RESULT
-Latest actually executed branch in the master handoff: **v2.3.3 XR64 BUILD FIX**.
+The project was explicitly resumed on 2026-08-24. Do not start a new intrusive LIVE until the current native-eye boundary gate is exhausted from preserved evidence.
 
-It proved infrastructure only:
-- preflight PASS;
-- x86 native build PASS;
-- XR64 build PASS;
-- XR64 session created / PID obtained.
+## LATEST STRONGEST RESULT
+**`BF3VR_TWO_KEY_NATIVE_STEREO_RESULT_20260818_022103.zip`**
 
-The game client never launched because the runner incorrectly gated launch on a fresh non-empty dedicated-server log / Zeus registration. Therefore the depth hypothesis was **NOT TESTED**.
+`BF3VR TWO-KEY NATIVE STEREO ORACLE v0.1.0` tested one causal question with three phases:
 
-The prepared successor **v2.3.4 SERVER NONBLOCK FIX** changes only orchestration: start XR64, kill stale `vu.exe`, start Server 1, wait 7 s, launch VU client regardless of Zeus/log state, inject and run the depth experiment. Renderer/depth/XR source is unchanged from v2.3.3. No v2.3.4 RESULT is recorded in the master handoff.
+- A CONTROL: `DxDisplaySettings.stereoEnable=false`, NvAPI `IsActivated` not forced.
+- B ENGINE: `stereoEnable=true`, NvAPI activation not forced.
+- C FULL: `stereoEnable=true` plus forced NvAPI `IsActivated=true`.
 
-## MAIN ARCHITECTURAL STATE
-BF3VR had already moved beyond “can BF3 appear in Quest/OpenXR?” and beyond rediscovering the engine camera.
+No OpenXR, CameraEntity, AER or matrix patch was active in this oracle.
 
-PROVEN before freeze:
-- x86 D3D11 -> x64 OpenXR GPU color transport;
-- real two-eye `XrCompositionLayerProjection` path;
-- `CameraEntityData` + `TakeControl` engine camera authority;
-- body-follow + HMD yaw/pitch/roll/XYZ on actual BF3 camera;
-- head bone 45 hide for self-body;
-- main 0x160 / 352-byte per-view camera packet;
-- downstream PS/VS/CS inverse-VP families relevant to deferred/light/shadow coherence;
-- geometrically distinct L/R eye images can reach OpenXR.
+### Causal result
+A and B remained effectively single-render:
+- B eye switches L/R = `0/0`;
+- B render-work ratios stayed approximately `1.00x` control.
 
-DISPROVEN as final renderer:
-- alternating LEFT frame N / RIGHT frame N+1, because eyes can carry different simulation/HMD poses;
-- `+0x2A3020` as a complete RenderView reentry.
+C activated a qualitatively different scheduler:
+- `nvSetEyeL=4079`
+- `nvSetEyeR=4079`
+- `eyeOppositeSamePresent=7750`
+- `PhaseC_ForcedIsActivated=408`
+- draws/present ~`2.00x` control
+- clearDS/present ~`2.00x`
+- fullRT/present ~`1.99x`
 
-## PROVEN ENGINE CAMERA
-Ownership chain:
-`CameraEntityData -> EntityManager:CreateEntity -> Init(Realm_Client,true) -> FireEvent("TakeControl")`.
+Recorded verdict:
+`TWO_KEY_NATIVE_SAMEFRAME_DUAL_EYE_STRONG_CANDIDATE`.
 
-The camera can be given an absolute transform; HMD 6DoF reached the game camera and body-follow worked. Do not search for CameraEntity ownership again. It is the center/body/culling camera, not by itself the final per-eye renderer.
+### What this proves
+In the tested VU/BF3 runtime, **both** Frostbite runtime stereo enablement and an activated NV stereo gate are jointly sufficient to make the renderer enter LEFT/RIGHT eye states inside the same Present interval while major render-work metrics approximately double.
 
-## PROVEN MAIN CAMERA PACKET
-Historical runtime labels:
-- Map caller `+0x2A2143`
-- Unmap caller `+0x2A2240`
-- ByteWidth `0x160` = 352 bytes
-- historical bind VS slot 2
+This is strong causal proof of a **native same-Present dual-eye scheduler path**.
 
-Correlated layout:
-- `+0x30` View
-- `+0x70` Projection
-- `+0xB0` Projection*View
-- `+0xF0` Projection*rotation-only-view / sky family
-- `+0x140` camera world position
+### What this does NOT yet prove
+It does not yet prove that:
+- the exact L/R color resources have been identified;
+- those resources contain the final world images we want;
+- both eye outputs share the exact same simulation/center-pose generation;
+- the images have already been transported into OpenXR correctly.
 
-Do not patch only View. Coherent eye state must keep V, P, VP, rotation-only VP and camera position mutually consistent.
+Therefore do not call native stereo “finished” yet.
 
-Caution: the `+0x2A...` values are historical runtime attribution labels. The on-disk small `vu.exe` observed later does not justify treating them blindly as current-file RVAs. Future proof must log module allocation base, mapped image path, SizeOfImage, PE timestamp and true RVA.
+## SUPERSEDED PREVIOUS CURRENT GATE
+The 2026-08-16 master handoff ended at prepared `v2.3.4 SERVER NONBLOCK FIX` typed-depth transport. That remains a viable fallback architecture, but it is **no longer the primary current gate** because the later 2026-08-18 two-key result exposed a stronger native same-frame renderer path.
 
-## PROVEN DOWNSTREAM DEFERRED FAMILIES
-PS/VS family:
-- Map `+0x2AC936`
-- PS Unmap `+0x2AC1ED`
-- VS Unmap `+0x2AC197`
-- ByteWidth 12800
-- interesting matrix `+0x130`
+Preserved exact v2.3.4 package identity:
+`BF3VR_OPENXR_SINGLE_FRAME_TETHER_DEPTH_v2.3.4_SERVER_NONBLOCK_FIX.zip`
+SHA256 `3a5e64c541b6369319c96774b940eea11fa4fa41ece2590ae0d8ea422f4e9e7d`.
 
-CS family:
-- Map `+0x2AE8EE`
-- Unmap `+0x2AE96D`
-- ByteWidth 65536
-- interesting matrix `+0x000`
-- CS0
+Do not run it before the native-eye path is falsified or becomes more expensive than the fallback.
 
-Historical v1.22 `ordinal 6 / NEAREST_PRE_CS` patched main + CS + PS + VS eye state and produced `FIRST_FULL_COHERENT_EYE_READY`; shadows improved, strongly linking these inverse-VP consumers to deferred stereo artifacts.
+## LATER BLOODHOUND / AUTOPSY EVIDENCE
+Preserved corpus contains post-master-handoff BF3 work including:
+- `RUN_FULL_AUTOPSY_V11_TURBO_20260817_053402`
+- `BF3VR_BLOODHOUND_FULL_AUTOPSY_TURBO_RESULT_20260817_055341.zip`
+- `...154628.zip`
+- `...162841.zip`
+- `...171519.zip`
+- `...195110.zip`
+- `...20260818_033428.zip`
+- RenderView depth-oracle result families
+- native-stereo gate result families
+- `BF3VR_TWO_KEY_NATIVE_STEREO_RESULT_20260818_010418`
+- `BF3VR_TWO_KEY_NATIVE_STEREO_RESULT_20260818_022103.zip`
 
-## AER / PAIR-POSE STATE
-AER proved eye geometry and OpenXR delivery, but not temporal coherence. A measured pair carried LEFT poseSeq 3998 and RIGHT poseSeq 4246 on adjacent game frames. User-visible symptoms included flicker, temporal tearing and divergent weapon poses.
+One observed `FULL AUTOPSY v1.1.5 HARD RESUME` run successfully reused the exact static corpus, loaded VeniceEXT and launched the graphical client, but its runtime tracer injection failed in `Inject-Early.ps1` with repeated `IndexOutOfRangeException`. That is an infrastructure failure, not renderer falsification.
 
-v1.24 PAIR-POSE LATCH attempted to freeze one tracking sample across LEFT+RIGHT and reject mismatched pose sequences. This preserved useful evidence but did not become an accepted final renderer.
+## PROVEN FOUNDATION — DO NOT REDISCOVER
+- Venice Unleashed build 20939 / VeniceEXT 1.16.0 research baseline.
+- x86 D3D11 -> x64 shared GPU -> OpenXR color transport.
+- true two-eye OpenXR projection capability.
+- `CameraEntityData -> CreateEntity -> Init -> TakeControl` camera authority.
+- body-follow + HMD yaw/pitch/roll/XYZ.
+- head bone 45 hide.
+- 0x160 / 352-byte main camera packet and dependent matrix families.
+- downstream PS/VS/CS inverse-VP/deferred families.
+- AER can produce eye geometry but adjacent-frame eye pairing is not final stereo.
+- `+0x2A3020` is not a full RenderView reentry.
 
-## WEAPON / AIM STATE
-World and weapon/viewmodel projection families differ; weapon policy must remain separate.
+## REVERSE-SDK STRUCTURAL MAP
+Preserved JetSpeedBF3 reverse-SDK lineage gives a **candidate structure map**, not retail-runtime proof:
 
-`Client:UpdateFirstPersonTransform` accepted large causal shifts but did not move the visible weapon/viewmodel as predicted, so it is not the proven final weapon owner.
+`RenderViewDesc`:
+- `+0x00` transform
+- `+0x48` fovY
+- `+0x50` nearPlane
+- `+0x54` farPlane
+- `+0x58` aspect
+- `+0x64` stereoSeparation
+- `+0x68` stereoConvergence
+- `+0x6C` viewportOffset
+- `+0x74` viewportScale
 
-Reflection candidates retained:
-- `SoldierWeaponsComponentData.AimDir +0x0060`
-- `UseExternalAimDir +0x01D4`
-- `AuthoritativeEyePosition +0x007C`
-- `DisableAiming +0x007D`
-- `FirstPersonCameraData.Offset +0x0010`
-- `FirstPersonCameraData.Rotation +0x0040`
+`RenderView` candidate layout:
+- `+0x000` RenderViewDesc
+- `+0x080` dirtyFlags
+- `+0x1F0` fovX
+- `+0x200` viewMatrix
+- `+0x240` viewMatrixTranspose
+- `+0x280` viewMatrixInverse
+- `+0x2C0` projectionMatrix
+- `+0x300` viewMatrixAtOrigin
+- `+0x340` projectionMatrixTranspose
+- `+0x380` projectionMatrixInverse
+- `+0x3C0` viewProjectionMatrix
+- `+0x400` viewProjectionMatrixTranspose
+- `+0x440` viewProjectionMatrixInverse
+- candidate size `0x480`.
 
-Right-controller concept tested historically: Quest RIGHT pose -> OpenXR x64 helper -> UDP 32182 -> VeniceEXT -> external AimDir path. End-to-end ballistics/visible weapon ownership remains unproven and stays downstream of renderer correctness.
+`GameRenderViewParams` candidate layout:
+- `+0x000` current RenderView
+- `+0x480` previous RenderView
+- `+0x900` secondaryStreamingView
+- `+0xD80` secondaryStreamingViewEnable
+- `+0xD90` firstPersonTransform.
 
-## NATIVE STEREO / PDB STATE
-Open Beta PDB/reflection preserved a valuable architecture dictionary: `WorldViewStereoMode`, `WorldViewDesc`, `WorldRenderModule::setupViews`, `RenderView::setStereoSeparation`, `RenderView::setStereoConvergence`, `DxRenderer::updateNvStereo`, `DxRenderer::setActiveStereoEye`, `ClientCameraManager::buildRenderViewParams`, `WorldRenderer::drawRootView`.
+Use this only to interpret runtime provenance. Do not transplant old absolute addresses.
 
-But dedicated-server renderer bodies are often stubs. Byte-level transfer from the server PDB to retail renderer is a DEAD END. Keep names/signatures as conceptual vocabulary only.
-
-The old NVAPI boot-gate showed startup querying and that post-start enable toggles did not change the tested schedule. It did **not** falsify the existence of Frostbite native stereo scheduling because Frostbite-side `StereoEnable` remained false.
-
-## LAST ACTIVE GATE BEFORE FREEZE
-**Typed full-resolution scene-depth transport for one immutable center frame, x86 -> XR64, before two-eye synthesis.**
-
-Direct sharing of `R24G8_TYPELESS` in the tested v2.2 path failed with `E_INVALIDARG`. The prepared v2.3.x design is:
-`BF3 depth R24G8_TYPELESS -> private typeless copy -> R24_UNORM_X8_TYPELESS SRV -> fullscreen conversion -> typed shared carrier -> NT shared handle + keyed mutex -> XR64`.
-
-Carrier probe order:
-1. R32_FLOAT
-2. R16_UNORM
-3. R16_FLOAT
-4. R8G8B8A8_UNORM
-
-Semantic latch must travel with the same immutable frame: `LINEAR_Z` for float carriers, `RAW_ZN` for UNORM fallback.
-
-## CURRENT FINALISTS IF RESUMED
-1. Exact `v2.3.4 SERVER NONBLOCK FIX` depth-transport run, unchanged.
-2. If transport reaches G7+, depth semantics / reverse-Z / projection reconstruction.
-3. Only after that: holes/near geometry, weapon/viewmodel treatment, controllers/ballistics.
+## CURRENT FINALISTS
+1. **Native Two-Key same-Present renderer path** — PRIMARY.
+2. Existing x86->x64 OpenXR shared-GPU bridge — integration destination once native L/R surfaces are identified.
+3. v2.3.4 center-color+depth reprojection — FALLBACK only if native output capture fails or is unsuitable.
 
 ## CURRENT GATE
-**NONE while frozen.**
+**NATIVE EYE BOUNDARY PROVENANCE**
 
-Exact resume gate: **v2.3.4 typed depth transport, gates G3-G7 first**.
+`two-key scheduler PASS -> exact EYE_BOUNDARY caller chains -> exact L/R render-target/resource identities -> same simulation/center-pose correlation -> bind exact native L/R outputs to existing OpenXR transport`
 
 ## NEXT
 See `docs/NEXT.md`.
