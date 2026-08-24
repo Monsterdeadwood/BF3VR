@@ -1,27 +1,75 @@
 # BF3VR — GATES
 
-## Project status
-**FROZEN / STOPPED.** No active gate is consuming research effort.
+Updated: 2026-08-24 from the master handoff.
 
-## Preserved previous gates
+## PROJECT STATUS
+**FROZEN / STOPPED.** No gate currently consumes research effort.
 
-### G0 — Evidence consolidation
-Preserved beta/PDB, VeniceEXT, NVAPI and runtime findings remain available for future resume.
+The purpose of this file is to preserve the exact gate ladder at freeze time so a resumed branch does not reopen already-solved foundations.
 
-### G1 — Same-frame coherent stereo
-Previous PASS target: both eyes from one latched simulation/HMD pose with distinct per-eye offsets/projection; no flat duplication, eye swap or weapon divergence caused by temporal scheduling.
+## CLOSED / PROVEN FOUNDATION
+### G0 — BF3 pixels to OpenXR
+**PROVEN.** x86 D3D11 -> x64 GPU transport -> OpenXR display already worked.
 
-### G2 — Single authoritative camera pose
-Previous PASS target: engine camera applies body/HMD rotation exactly once; eye-only stereo adds only eye separation/projection, not a second head rotation.
+### G1 — Engine camera authority
+**PROVEN.** CameraEntityData + TakeControl, body-follow and HMD 6DoF reached the actual BF3 camera.
 
-### G3 — Stable render-path integration
-Previous PASS target: stereo survives map/load transitions and preserves expected shadows/post effects.
+### G2 — Two-eye OpenXR capability
+**PROVEN capability.** Real two-eye projection layer and geometrically distinct eye imagery existed.
 
-### G4 — Controller aim / weapon separation
-Previous PASS target: controller-derived weapon aim remains independent from HMD camera while stereo stays coherent.
+### G3 — Temporal coherence of alternating-eye renderer
+**FAILED as final architecture.** Adjacent L/R frames carried different simulation/HMD pose sequences. AER remains proof only.
+
+### G4 — Full RenderView reentry at `+0x2A3020`
+**FALSIFIED.** Output looked like stretched/internal subpass rendering, not a complete second world render.
+
+## LAST ACTIVE DEPTH-TRANSPORT LADDER
+### D0 — Build / preflight
+v2.3.3 reached PASS for preflight, x86 and XR64 build.
+
+### D1 — CameraEntity ACK
+Must retain proven center/body camera control.
+
+### D2 — Immutable center frame
+One exact producer generation must own color, depth, camera/projection metadata and depth semantic together.
+
+### D3 — Full-resolution scene depth source
+Identify/select the main scene DSV for the immutable center frame.
+
+### D4 — Private typeless copy + typed SRV
+Source `R24G8_TYPELESS` -> private non-shared typeless resource -> `R24_UNORM_X8_TYPELESS` SRV.
+
+### D5 — GPU conversion + typed shared carrier
+Probe carriers:
+1. R32_FLOAT
+2. R16_UNORM
+3. R16_FLOAT
+4. R8G8B8A8_UNORM
+
+Latch `LINEAR_Z` for float carriers or `RAW_ZN` for UNORM fallback with the same frame generation.
+
+### D6 — FIRST_DEPTH_TRANSPORT
+Converted depth reaches the shared producer boundary.
+
+### D7 — XR64 valid depth generation
+x64 side opens/caches the matching depth generation through the shared handle/keyed-mutex path.
+
+### D8 — Tether mapping
+Depth and immutable color/camera package remain generation-coherent.
+
+### D9 — Both XR eyes from same immutable frame
+No alternating game frames.
+
+### D10 — Visible TETHERDEPTH proof
+Expected L/R diagnostic captures and marker.
+
+### D11 — Clean xrEndFrame
+Transport chain completes without breaking OpenXR frame submission.
 
 ## CURRENT GATE
 **NONE while frozen.**
 
-## Resume condition
-Only reopen when the project is explicitly resumed. First step must be `docs/SYNC.md`, followed by one concrete retail camera/per-view or render-schedule target. Do not restart broad stereo tuning.
+## EXACT RESUME GATE
+Run verified `v2.3.4 SERVER NONBLOCK FIX` unchanged and inspect **D3-D7 first**.
+
+Do not move to warp quality, weapon/viewmodel, controllers or native-stereo archaeology until the depth-transport verdict is known.
