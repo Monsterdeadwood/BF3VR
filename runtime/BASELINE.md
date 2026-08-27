@@ -1,77 +1,76 @@
-# BF3VR — FROZEN RUNTIME BASELINE
+# BF3VR — RUNTIME / RESEARCH BASELINE
 
-Updated: 2026-08-24.
+Updated: 2026-08-27.
 
 ## STATUS
-**FROZEN / STOPPED.** This is a resume contract, not authorization for new LIVE work.
+**ACTIVE RESEARCH, NO PLAYABLE GOLDEN.**
+
+This file is a protected-baseline contract, not authorization for new LIVE work.
 
 ## NO PLAYABLE GOLDEN CLAIM
-No BF3 build is currently promoted as a protected, reproducible, fully playable stereo GOLDEN. Historical MVP/AER/coherence/deep variants are evidence and donors, not an active shipping baseline.
+No BF3 build is currently promoted as a reproducible fully playable final stereo build. Historical MVP/AER/depth/full-VR variants are evidence and donors.
 
-## PROTECTED INFRASTRUCTURE FACTS
-The following foundations should not be rebuilt from scratch:
+## PROTECTED FOUNDATION — MUST NOT REGRESS
 - Venice Unleashed historical baseline build 20939;
 - VeniceEXT 1.16.0;
 - CameraEntity/LinearTransform control path works;
 - body-follow + HMD 6DoF reached actual BF3 camera;
+- head bone45 hide works;
 - x86 D3D11 -> x64 shared GPU -> OpenXR color transport works;
 - true two-eye `XrCompositionLayerProjection` path exists;
-- main 0x160 / 352-byte camera packet was numerically correlated;
-- downstream inverse-VP PS/VS/CS camera families were identified;
-- AER can make distinct eye geometry but is temporally incoherent as a final renderer.
+- main 0x160 / 352-byte camera packet is numerically correlated;
+- downstream PS/VS/CS inverse-VP/deferred camera families are identified;
+- AER can produce distinct eye geometry but is temporally incoherent as final stereo;
+- Two-Key native same-Present scheduler is causally proven when Frostbite stereo and NvAPI activation gates are both open;
+- V42/V431 prove center camera/depth/OpenXR/controller/aim plumbing can run end-to-end.
 
-## LAST EXECUTED LINEAGE
-`v2.3.3 XR64 BUILD FIX`
+## CURRENT STRONGEST RENDERER BASELINE FACT
+`BF3VR_TWO_KEY_NATIVE_STEREO_RESULT_20260818_022103.zip`:
+- engine stereo only: L/R=0/0, ~1x work;
+- engine stereo + forced NvAPI `IsActivated`: L/R=4079/4079, 7750 opposite-eye same-Present transitions, ~2x render work.
 
-Infrastructure PASS:
-- preflight
-- x86 native build
-- XR64 build
-- XR session creation
+This baseline must survive any future mutation.
 
-Scientific verdict: **NOT TESTED** for depth transport because the graphical BF3 client never launched; runner waited on server-log/Zeus readiness and the fresh server log stayed 0 bytes.
+## FULL-VR BASELINE LESSONS
+### V42
+Working center-color+depth reprojection integration with Right Touch/aim. Useful donor/baseline for transport and interaction plumbing.
 
-## EXACT PREPARED SUCCESSOR
-`v2.3.4 SERVER NONBLOCK FIX`
+### V43
+Observer-core Draw-hook installation failed; this is infrastructure failure only.
 
-Renderer/depth/XR sources are unchanged from v2.3.3. Runner-only delta:
-- start XR64
-- kill stale `vu.exe`
-- start dedicated Server 1
-- wait 7 seconds
-- launch VU client regardless of log/Zeus state
-- inject
-- run depth experiment
+### V431
+Observer/core repair restored full center/depth/OpenXR/controller/head plumbing, but eye captures/postmortem falsify one-center-frame depth warp as final normal VR due disocclusion tearing.
 
-Expected result family: `BF3VR_V234_DEPTH_TRANSPORT_RESULT_*.zip`.
+Weapon-offset write/readback also does not prove physical Right Touch placement.
 
-## DEPTH TRANSPORT DESIGN TO PRESERVE
-Direct tested `R24G8_TYPELESS` sharing failed in v2.2 with `E_INVALIDARG`.
+### V50
+Actual RESULT exists, verdict still UNKNOWN until payload recovery.
 
-Prepared v2.3 design:
-`BF3 scene depth -> private R24G8_TYPELESS -> R24_UNORM_X8_TYPELESS SRV -> fullscreen conversion -> typed shared carrier -> NT shared handle + keyed mutex -> XR64`.
+## CURRENT PRIMARY ARCHITECTURE
+Two-Key native same-Present scheduler + existing post-Two-Key native eye/output/ABI continuation.
 
-Carrier probe order:
-`R32_FLOAT -> R16_UNORM -> R16_FLOAT -> R8G8B8A8_UNORM`.
+## PRESERVED FALLBACK
+`BF3VR_OPENXR_SINGLE_FRAME_TETHER_DEPTH_v2.3.4_SERVER_NONBLOCK_FIX.zip`  
+SHA256 `3a5e64c541b6369319c96774b940eea11fa4fa41ece2590ae0d8ea422f4e9e7d`.
 
-Depth semantic must be latched with the same immutable producer generation:
-- `LINEAR_Z` for float carriers
-- `RAW_ZN` for UNORM fallback
+Retain as transport/fallback technology only. Do not promote one-center-frame depth reprojection back to final normal VR.
 
-## RESUME MUTATION RULE
-If explicitly resumed:
-1. read `docs/SYNC.md`, `docs/NEXT.md`, `research/RESULT_INDEX.md`;
-2. search preserved artifacts for a later v2.3.4 result before rebuilding;
-3. recover/verify exact v2.3.4 package/source identity;
-4. run unchanged;
-5. inspect depth gates D3-D7 before visual warp quality;
-6. one intrusive mutation at a time only after the gate verdict.
+## CURRENT RESUME RULE
+Before any LIVE:
+1. read `docs/SYNC.md`, `docs/STATE.md`, `docs/NEXT.md`, `research/EVIDENCE_HANDOFF_20260827.md`;
+2. cold-recover V50 payload;
+3. cold-recover post-Two-Key native-eye/output/pair/ABI results;
+4. cold-recover late v1.24 verdicts/captures;
+5. only then define one exact missing fact;
+6. write five-line PREFLIGHT;
+7. mutate one thing while preserving all protected foundation facts.
 
 ## DO NOT REGRESS
-- do not return to alternating game-frame eyes;
-- do not rediscover CameraEntity;
-- do not use `+0x2A3020` as full RenderView reentry;
-- do not patch only View;
-- do not restart broad F-key/NVAPI tuning;
-- do not block VU client launch on server diagnostics;
-- do not mix controller/weapon changes into the depth run.
+- no adjacent-frame AER as final stereo;
+- no one-center depth warp as final normal VR;
+- no CameraEntity rediscovery;
+- no `+0x2A3020` full RenderView claim;
+- no View-only patch as coherent eye state;
+- no broad F-key/NVAPI tuning loops;
+- no duplicate native-eye/output/ABI observers before existing result recovery;
+- no controller/weapon polish displacing renderer ownership closure.
