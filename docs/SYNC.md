@@ -1,42 +1,84 @@
 # BF3VR — STATE SYNC
 
-Snapshot reconciled: 2026-08-24.
+Snapshot reconciled: **2026-08-27**.
 
-Primary recovery source: `BF3VR_MASTER_HANDOFF_FULL_20260816.md`
-- library size: 20,979,007 bytes
-- lines: 335,611
-- SHA256: `8F70FD7389BFB86169308AC2ADBCFA769218D47714497F83845DB1D9BCF90D85`
+This file is the cross-branch synchronization checkpoint. It supersedes the older 2026-08-24 frozen/v2.3.4 resume state.
 
-The normalized sections 0–25 of that handoff supersede contradictory historical appendix comments. The giant handoff is intentionally not duplicated wholesale into Git history; its normalized engineering state is now decomposed into repository documents.
+## SOURCES RECONCILED
+- GitHub canonical state through the Aug 25 late-result recovery commits.
+- `BF3VR_MASTER_HANDOFF_FULL_20260816.md` for pre-Aug-17 history.
+- actual Library RESULT artifacts for FULL-VR V42, V43 and V431.
+- preserved `V431_FAILURE_POSTMORTEM.txt` from the v5 package lineage.
+- corpus inventories proving existence of V50 and post-Two-Key native-eye/ABI result trees.
+- preserved Two-Key native-stereo causal result.
+
+Historical giant handoffs remain evidence archives; they do not override later exact RESULT content.
 
 ## PROJECT STATUS
-**FROZEN / STOPPED.** BF3VR is not an active research lane. No new LIVE budget is authorized until explicit resume.
+**ACTIVE — COLD RESULT RECOVERY.**
 
-## LATEST EXECUTED RESULT
-`v2.3.3 XR64 BUILD FIX`.
+The project is no longer classified as frozen/stopped.
 
-Proved:
-- PRE-FLIGHT PASS
-- x86 native build PASS
-- XR64 build PASS
-- XR64 session created / PID obtained
+No new intrusive LIVE is currently justified because later existing artifacts remain unread.
 
-Not tested:
-- graphical BF3 client never launched;
-- depth source/carrier/transport did not run;
-- headset depth-reproject hypothesis has no verdict.
+## STRONGEST CURRENT RENDERER FACT
+`BF3VR_TWO_KEY_NATIVE_STEREO_RESULT_20260818_022103.zip`.
 
-Root cause: runner incorrectly waited for fresh non-empty dedicated-server log / Zeus registration. Server log remained 0 bytes.
+With Frostbite stereo enabled but no forced NvAPI activation:
+- L/R switches = 0/0;
+- render work stayed ~1x control.
 
-## PREPARED / UNRUN AT HANDOFF
-`v2.3.4 SERVER NONBLOCK FIX`.
+With Frostbite stereo enabled AND NvAPI `IsActivated=true` forced:
+- LEFT=4079;
+- RIGHT=4079;
+- opposite-eye same-Present transitions=7750;
+- draws/depth-clears/full-size RT work ~2x control.
 
-Only runner choreography changed from v2.3.3:
-`start XR64 -> kill stale vu.exe -> start Server 1 -> wait 7 s -> launch VU client regardless of Zeus/log -> inject -> run depth experiment`.
+**PROVEN:** native same-Present dual-eye scheduling exists in the tested BF3/VU runtime when both gates are open.
 
-Renderer/depth/XR code unchanged. Expected result family: `BF3VR_V234_DEPTH_TRANSPORT_RESULT_*.zip`.
+## FULL-VR RESULT RECOVERY NOW CLOSED THROUGH V431
 
-## PROVEN
+### V42
+Artifact: `BF3VR_FULL_VR_V42_RESULT_20260817_004216.zip`.
+
+Classification: working same-tick center-color+depth OpenXR reprojection + camera/controller/aim integration. NOT native dual geometry.
+
+### V43
+Artifact: `BF3VR_FULL_VR_V43_RESULT_20260817_010003.zip`.
+
+Classification: PARTIAL due D3D11 observer Draw-hook enable failure (`MH_EnableHook ... failed=9`). Not a renderer-negative result.
+
+### V431
+Artifact: `BF3VR_FULL_VR_V431_RESULT_20260817_011423.zip`.
+
+Classification:
+- observer/core and center/depth/OpenXR/controller/head plumbing live: PROVEN;
+- one-center-frame depth reprojection as final normal VR: FALSIFIED by saved eye captures/postmortem due foreground/disocclusion tearing;
+- weapon-offset write/readback as physical Right Touch placement: FALSIFIED.
+
+### V50
+`BF3VR_FULL_VR_V50_RESULT_20260817_014548.zip` exists and its tree is inventoried, but accessible evidence currently does not expose the actual payload content.
+
+Classification: **UNKNOWN — COLD PAYLOAD RECOVERY REQUIRED.**
+
+Do not infer success from the package name.
+
+## POST-TWO-KEY NATIVE-EYE LINE EXISTS
+Existing artifacts include:
+- native eye boundary result;
+- hardpatch scheduler locator;
+- render-owner ABI closure results;
+- native eye output capture;
+- native eye pair-capture lineage.
+
+The output-capture inventory explicitly contains `EYE_OUTPUT_NATIVE.log`, `SUMMARY_FIRST.txt`, scheduler source, VEXT logs and build/injection evidence.
+
+Therefore equivalent new probes are duplicate research until these results are read.
+
+## LATE v1.24 LINE EXISTS
+Preserved actual results include true-stereo/shadow-safe, INVVP closure and causal-force families. Their final visual/capture verdicts remain to be normalized.
+
+## PROVEN FOUNDATION
 - CameraEntityData/TakeControl controls actual engine camera.
 - body-follow + HMD 6DoF reached BF3 camera.
 - head bone 45 hide works.
@@ -44,27 +86,32 @@ Renderer/depth/XR code unchanged. Expected result family: `BF3VR_V234_DEPTH_TRAN
 - true two-eye OpenXR projection path exists.
 - main camera CB is 0x160 / 352 bytes with correlated View/Projection/VP/rotation-only-VP/camera-position layout.
 - downstream PS/VS/CS inverse-VP families exist and affect deferred/shadow coherence.
-- AER can produce and transport geometrically distinct eye images.
+- AER can render/transport geometrically distinct eye images, but not coherently across adjacent game frames.
+- Two-Key native same-Present scheduler is causally proven.
+- V42/V431 prove center-frame+depth OpenXR/control plumbing can run end-to-end.
 
 ## FALSIFIED / CLOSED
-- alternating frame N / frame N+1 eyes as final renderer;
+- adjacent-frame AER as final renderer;
+- one-center-frame depth reprojection as final normal VR;
+- V431 weapon-offset readback as physical Touch-owned weapon placement;
 - `+0x2A3020` as full RenderView reentry;
-- View-only camera surgery as a coherent final eye patch;
+- View-only camera surgery as coherent final eye patch;
 - `Client:UpdateFirstPersonTransform` as proven visible weapon owner;
 - dedicated-server PDB renderer byte transfer to retail;
 - direct tested R24G8_TYPELESS shared-depth creation path;
-- post-start NVAPI toggle as sufficient schedule control;
+- post-start NVAPI toggle by itself as sufficient scheduler control;
 - broad F-key tuning as resume strategy;
 - TOTAL RECON as primary active path;
-- blocking client launch on server-log/Zeus readiness.
+- blocking client launch on server-log/Zeus readiness;
+- rebuilding native-eye/output/ABI probes before reading the existing results.
 
-## CURRENT FINALISTS IF RESUMED
-1. exact v2.3.4 typed depth transport;
-2. after G7 PASS, depth semantics / reverse-Z / projection reconstruction;
-3. then disocclusion/near geometry and viewmodel policy;
-4. controllers/ballistics last.
+## CURRENT ARCHITECTURE ORDER
+1. **Two-Key native same-Present scheduler + existing post-Two-Key native-eye/output/ABI continuation.**
+2. **V50 integrated real-geometry branch**, verdict pending actual result recovery.
+3. **V42/V431 depth reprojection**, fallback/integration donor only.
+4. **AER adjacent-frame**, diagnostic only.
 
-## CONCRETE TARGETS
+## CONCRETE TARGETS RETAINED
 Main camera packet historical runtime labels:
 - Map `+0x2A2143`
 - Unmap `+0x2A2240`
@@ -91,7 +138,7 @@ Downstream CS:
 Dead reentry:
 - `+0x2A3020`
 
-Aim candidates:
+Aim/FP candidates:
 - AimDir `+0x0060`
 - UseExternalAimDir `+0x01D4`
 - AuthoritativeEyePosition `+0x007C`
@@ -99,38 +146,12 @@ Aim candidates:
 - FirstPersonCameraData.Offset `+0x0010`
 - FirstPersonCameraData.Rotation `+0x0040`
 
-Caution: `+0x2A...` are historical runtime labels. Re-establish exact module identity before any reuse.
-
-## LAST ACTIVE GATE BEFORE FREEZE
-One immutable BF3 center frame plus full-resolution scene depth must cross x86 -> XR64 and drive both eyes without alternating game frames.
-
-Prepared v2.3 transport:
-`R24G8_TYPELESS source -> private typeless copy -> R24_UNORM_X8_TYPELESS SRV -> GPU conversion -> typed shared carrier -> NT shared handle + keyed mutex -> XR64`.
-
-Carrier probe order:
-`R32_FLOAT -> R16_UNORM -> R16_FLOAT -> R8G8B8A8_UNORM`.
+Caution: `+0x2A...` remain historical runtime labels. Re-establish exact module identity before reuse.
 
 ## CURRENT GATE
-**NONE while frozen.**
+**COLD RECOVER V50 + POST-TWO-KEY NATIVE-EYE/OUTPUT/ABI + LATE v1.24 VERDICTS/CAPTURES.**
 
-Exact resume gate: **v2.3.4 G3-G7 typed depth transport**.
-
-## NEXT
-Read `docs/NEXT.md`. Do not build a new analyzer before checking for an existing v2.3.4 RESULT in preserved archives.
-
-## METHOD ALREADY USED
-- VeniceEXT CameraEntity / 6DoF experiments
-- x86/x64 shared GPU bridge
-- OpenXR two-eye projection
-- D3D11 constant-buffer census and Map/Unmap tracing
-- AER / pairlock / pose-latch families
-- downstream PS/VS/CS inverse-VP mutations
-- NVAPI startup oracle
-- beta/PDB/reflection archaeology
-- PDB symbol transfer attempt
-- Porous/Total Recon/Bloodhound/Observatory corpus infrastructure
-- controller external-aim branch
-- depth-source/shared-carrier branch
+Only then define a single remaining primary fact and decide whether a LIVE experiment is necessary.
 
 ## CROSS-BRANCH RULE
-On resume: STATE SYNC first, import newer remote evidence, never silently overwrite conflicting PROVEN, and serialize intrusive mutations.
+On every resume: STATE SYNC first; newer exact RESULT evidence outranks old handoff conclusions; never silently promote package names; serialize intrusive mutations; preserve Two-Key and CameraEntity/OpenXR baselines.
