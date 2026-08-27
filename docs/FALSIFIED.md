@@ -1,6 +1,38 @@
 # BF3VR — FALSIFIED / CLOSED / STOPPED
 
-Updated: 2026-08-24 from the normalized master handoff. Reopen a path only with materially new independent evidence.
+Updated: 2026-08-27 after direct recovery of V42/V43/V431 result content and `V431_FAILURE_POSTMORTEM.txt`. Reopen a path only with materially new independent evidence.
+
+## Single-center-frame color+depth reprojection as final normal VR
+**FALSIFIED by V431 visual evidence.**
+
+V42 and V431 successfully ran the plumbing model:
+`ONE BF3 CENTER SIMULATION TICK -> CORRECTED UNION COLOR+DEPTH -> GUARDED TWO-EYE OPENXR REPROJECTION`.
+
+V431 had OpenXR, camera, depth, same-tick reprojection, temporal/projection closure and controller/head telemetry all live. Nevertheless the saved XR eye captures and subsequent postmortem showed foreground/disocclusion tearing.
+
+Root architectural reason: one center color+depth image cannot reconstruct geometry that is hidden from the center view but visible to one physical eye.
+
+The v5 lineage explicitly retired the depth-warp renderer for this reason.
+
+**STOP:** do not present V42/V431 depth reprojection as “normal VR” or true native dual geometry. Retain it only as demonstrated transport/integration/fallback technology.
+
+## v4.3.1 weapon offset write/readback as proof of physical Right Touch placement
+**FALSIFIED.**
+
+V431 proved a stable BF3 first-person weapon-offset write/readback path and stable Right Touch/aim telemetry. But its architecture used flat-game baseline offset plus controller delta. The preserved postmortem explicitly states that this does not place the weapon at the physical Right Touch pose.
+
+The v5 design therefore changed to absolute controller position and attempted `SoldierWeaponsComponent.weaponTransform` world-transform ownership.
+
+**STOP:** do not promote V431 offset stability into Touch-owned visible weapon ownership. That ownership remains open until independently proven.
+
+## V43 as a renderer-negative result
+**FALSIFIED interpretation.**
+
+`BF3VR_FULL_VR_V43_RESULT_20260817_010003.zip` was `PARTIAL` because the D3D11 observer failed to enable the Draw hook (`MH_EnableHook ... failed=9`) and aborted observer installation.
+
+OpenXR, target swapchain, head/controller/aim/viewmodel telemetry were alive.
+
+Therefore V43 is an infrastructure regression, not evidence that V42/V431 camera/depth/OpenXR architecture was impossible.
 
 ## Alternating-eye-across-frames as final renderer
 **FALSIFIED.** AER can make different L/R geometry, but measured pairs can belong to different game frames and different HMD poses. Example preserved evidence: LEFT poseSeq 3998 vs RIGHT poseSeq 4246. User-visible result included flicker, temporal tearing and divergent weapon poses.
@@ -32,7 +64,7 @@ Keep the PDB as a names/signatures/architecture dictionary. Do not use server re
 ## Post-start NVAPI enable toggle as sufficient stereo scheduler control
 **FALSIFIED in the tested oracle.** BF3/VU queried stereo enable during startup and post-start toggle did not change the observed schedule.
 
-Nuance: this does **not** falsify Frostbite native stereo architecture itself, because Frostbite-side `StereoEnable` remained false in the historical boot-gate test.
+Nuance: this does **not** falsify Frostbite native stereo architecture itself. The later Two-Key experiment shows that Frostbite runtime stereo enablement plus an activated NV stereo gate together do wake the native same-Present eye scheduler.
 
 ## Old F-key tuning family as final calibration strategy
 **CLOSED.** Pairlock/eye-only variants and F2-F10 tuning did not produce an accepted coherent final image. Do not repeat them without a new concrete renderer target.
@@ -49,5 +81,16 @@ Nuance: this does **not** falsify Frostbite native stereo architecture itself, b
 ## Fragile PowerShell regex one-liners inside delayed-expansion BAT
 **CLOSED as critical preflight style.** In v2.3.1, CMD delayed expansion damaged `!` inside a regex lookbehind and broke PowerShell parsing. Prefer literal `findstr`, Python checks, and BAT files without BOM where cmd compatibility matters.
 
-## Weapon/controller work before renderer/depth closure
-**STOPPED sequencing path.** Controller/aim work is downstream of stereo/depth transport. Do not consume active render-gate budget on weapon polish first.
+## Weapon/controller polish before renderer closure
+**STOPPED sequencing path.** Controller/aim transport may be harvested passively, but physical Touch-owned weapon work must not displace the current native-eye/output ownership gate.
+
+## Duplicate native-eye/output/ABI observer work
+**STOPPED while existing results remain unread.**
+
+Existing artifacts already include:
+- native eye boundary result;
+- render-owner ABI results;
+- native eye output capture;
+- native eye pair-capture lineage.
+
+Do not rebuild equivalent probes until those exact existing results are recovered and shown to leave a specific missing fact.
