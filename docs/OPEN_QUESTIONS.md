@@ -1,56 +1,62 @@
 # BF3VR — OPEN QUESTIONS
 
-Updated: 2026-08-24. Project is **ACTIVE — COLD/PASSIVE RESUME**.
+Updated: 2026-08-27. Project is **ACTIVE — COLD RESULT RECOVERY**.
 
-## Q1 — What exact caller chain owns native `EYE_BOUNDARY`?
-The Two-Key result proves same-Present L/R eye-state transitions under the full gate, but the exact retail/VU caller/stack provenance around `SetActiveEye` still needs closure.
+Questions are ordered by information gain and existing evidence availability.
 
-First search preserved Aug 16-18 result archives before creating a new observer.
+## Q1 — What did V50 actually do?
+Recover actual payload of `BF3VR_FULL_VR_V50_RESULT_20260817_014548.zip`.
 
-## Q2 — Which exact RTV/texture resources are the native LEFT and RIGHT image outputs?
-Need reproducible identity around each native eye interval:
-- resource/RTV pointer lineage
-- dimensions
-- DXGI format
-- MSAA/sample count
-- viewport
-- full-size/main-view classification
-- draw interval.
+Need exact answers from `FULLVR_STATUS`, native/XR logs and eye captures:
+- did v5 really render two geometry eyes or fall back;
+- exact L/R source/resource path;
+- same simulation/tracking generation or not;
+- actual binocular visual quality;
+- whether absolute Right Touch / `weaponTransform` ownership became physical visible-weapon ownership.
 
-Eye-state labels alone are not enough to call the images captured.
+Package name is not proof.
 
-## Q3 — Do native L/R intervals share one simulation/render and center-pose generation?
-Same Present is a major improvement over AER, but final acceptance still requires one center simulation/HMD pose generation across both image-bearing native eye outputs.
+## Q2 — What exact caller/owner owns native EYE_BOUNDARY?
+Two-Key proves same-Present L/R eye-state transitions under the full gate. Existing post-Two-Key boundary/output/ABI results must be read before any new observer is built.
 
-## Q4 — Can the exact native L/R surfaces be fed into the existing OpenXR bridge without rebuilding transport?
-Existing x86->x64 shared GPU/OpenXR infrastructure is already proven. The desired integration is source substitution, not a new compositor architecture.
+## Q3 — Which exact RTV/texture resources are native LEFT and RIGHT outputs?
+Need reproducible identity:
+- RTV/resource pointer lineage;
+- dimensions / DXGI format / samples;
+- viewport;
+- full-size/main-view classification;
+- draw interval;
+- stable or alternating ownership.
 
-## Q5 — Does the native path produce acceptable Quest eye projection/FOV directly?
-Only after exact L/R surface capture. If native projection does not match Quest asymmetric FOV, determine the smallest engine/native projection policy without reopening broad matrix surgery.
+## Q4 — Do native L/R outputs share one simulation/tracking generation?
+Same Present is necessary but final acceptance still requires one compatible simulation/camera/HMD generation, not AER-style temporal mismatch.
 
-## Q6 — What is the retail runtime identity of the reverse-SDK RenderView layout?
-JetSpeedBF3 lineage suggests:
-- RenderViewDesc stereo separation/convergence at `+0x64/+0x68`;
-- RenderView matrix block and size `0x480`;
-- GameRenderViewParams current/previous views at `+0x000/+0x480`.
+## Q5 — Can exact native L/R outputs feed the already-proven OpenXR bridge directly?
+Preferred integration is **source substitution**, not rebuilding transport/compositor architecture.
 
-Need runtime object identity before using these as mutable retail fields.
+## Q6 — What did late v1.24 true-stereo / INVVP / causal-force runs already close?
+Recover actual verdicts and eye captures before new projection/deferred/shadow work.
 
-## Q7 — What is the final weapon/viewmodel ownership and stereo policy?
-World and weapon projection families differ. `Client:UpdateFirstPersonTransform` is not the proven visible weapon owner. Keep this downstream of native world-eye integration.
+## Q7 — Does native projection match Quest eye FOV/asymmetry closely enough?
+Only evaluate after exact native eye outputs are identified. If correction is required, choose the smallest native/engine projection policy; do not reopen broad View-only matrix surgery.
 
-## Q8 — Does `AimDir + UseExternalAimDir` control final projectile direction end-to-end?
-Strong candidate only. Controller transport exists, but final ballistics/visible weapon proof remains downstream.
+## Q8 — What is the retail runtime identity of reverse-SDK RenderView structures?
+JetSpeedBF3 lineage suggests RenderViewDesc stereo separation/convergence at `+0x64/+0x68`, RenderView matrices around `+0x200..+0x440`, candidate size `0x480`. Runtime object identity is required before mutation.
 
-## Q9 — What are the true modules/RVAs behind historical `+0x2A...` runtime labels?
-Blind current-file RVA reuse remains unsafe. Any causal reuse needs mapped module identity, allocation base, SizeOfImage, PE timestamp and true RVA.
+## Q9 — What is final physical weapon/viewmodel ownership?
+V42/V431 prove controller pose/actions and engine-aim plumbing. V431 proves stable viewmodel offset write/readback, but its postmortem explicitly falsifies interpreting that as physical Right Touch placement.
 
-## Q10 — When should depth reprojection be reopened?
-Only if native L/R resource capture is falsified, unusable, or clearly more expensive than the preserved fallback.
+v5 attempted absolute controller position plus `SoldierWeaponsComponent.weaponTransform`; actual RESULT verdict is pending.
+
+## Q10 — Does AimDir + UseExternalAimDir control projectile direction end-to-end?
+Strong candidate only. Final ballistics proof remains downstream of renderer/native-eye closure.
+
+## Q11 — What are the true modules/RVAs behind historical `+0x2A...` labels?
+Any reuse requires mapped module path, allocation base, SizeOfImage, PE timestamp and true RVA. Blind current-file reuse is unsafe.
+
+## Q12 — When should depth reprojection be reopened?
+Only as fallback/integration technology. V431 visually falsifies one-center-frame depth reprojection as final normal VR because of disocclusion. Preserve it only if native geometry output cannot be integrated.
 
 Fallback package:
 `BF3VR_OPENXR_SINGLE_FRAME_TETHER_DEPTH_v2.3.4_SERVER_NONBLOCK_FIX.zip`
 SHA256 `3a5e64c541b6369319c96774b940eea11fa4fa41ece2590ae0d8ea422f4e9e7d`.
-
-## Q11 — Is there a later boundary/provenance result already hidden in preserved Bloodhound archives?
-The corpus records FULL AUTOPSY results through `20260818_033428` and multiple native-stereo/depth-oracle result families. This is the immediate COLD question. If those files already contain EYE_BOUNDARY caller/resource evidence, do not repeat runtime work.
