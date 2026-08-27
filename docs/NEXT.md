@@ -1,128 +1,98 @@
 # BF3VR — NEXT
 
-Updated: 2026-08-25 after a deeper Library/GitHub COLD harvest exposed substantial post-handoff runtime lineage that was absent from the current repo state.
+Updated: 2026-08-27 after direct COLD recovery/classification of FULL-VR V42, V43 and V431.
 
 ## STATUS
 **ACTIVE — COLD RESULT RECOVERY.**
 
 ## CURRENT GATE
-**RECOVER AND CLASSIFY THE LATEST EXISTING BF3VR RESULTS BEFORE ANY NEW LIVE.**
+**RECOVER THE REMAINING EXISTING NATIVE/REAL-GEOMETRY RESULTS BEFORE ANY NEW LIVE.**
 
-The previous gate, `NATIVE EYE BOUNDARY PROVENANCE`, is no longer a valid reason to build a new observer. That work already existed and was run.
+V42/V43/V431 are no longer pending:
+- V42 = working center-color+depth OpenXR integration + Right Touch/aim, not native geometry.
+- V43 = PARTIAL due D3D11 observer-core hook failure, not renderer falsification.
+- V431 = full plumbing live, but saved eye output/postmortem falsifies single-center depth warp as final normal VR and falsifies weapon-offset readback as physical Touch placement.
 
-### Existing post-Two-Key native-eye lineage now recovered from corpus inventory
+The highest-information unread evidence is now narrower.
+
+## NEXT 1 — V50 RESULT PAYLOAD
+Recover/read actual contents of:
+`BF3VR_FULL_VR_V50_RESULT_20260817_014548.zip`
+
+Inventory already confirms the result tree contains native/XR logs, `FULLVR_STATUS.txt`, VU logs, source snapshot and `XR_EYE_CAPTURES`.
+
+Questions to answer without launching the game:
+- Did V50 really produce two geometry-rendered eye images, or did it fall back?
+- What exact renderer method/resource path carried L and R?
+- Were both eyes from one simulation/tracking contract?
+- What did the saved eye captures show visually?
+- Did absolute Right Touch / `weaponTransform` ownership actually become physical hand ownership?
+
+Do not infer any answer from `REAL_GEOMETRY_STEREO_RIGHT_HAND` in the package name.
+
+## NEXT 2 — POST-TWO-KEY NATIVE EYE / OUTPUT / ABI RESULTS
+Recover detailed verdict/log content from the already-existing sequence:
 - `BF3VR_NATIVE_EYE_BOUNDARY_RESULT_20260818_031311`
-- `BF3VR_HARDPATCH_SCHEDULER_LOCATOR_v0.1.0`
 - `BF3VR_RENDER_OWNER_ABI_RESULT_20260818_034635.zip`
 - `BF3VR_NATIVE_EYE_OUTPUT_CAPTURE_RESULT_20260818_040514.zip`
 - `BF3VR_NATIVE_EYE_PAIR_CAPTURE_v0.3.1_PATCH_WINDOWS_SAFE`
-- later ABI closure result `BF3VR_RENDER_OWNER_ABI_RESULT_20260818_133837.zip`
+- `BF3VR_RENDER_OWNER_ABI_RESULT_20260818_133837.zip`
 
-Therefore: **DO NOT build another NATIVE EYE BOUNDARY observer unless these artifacts are recovered and shown to have left a specific unresolved fact.**
+The output-capture tree is confirmed to contain `EYE_OUTPUT_NATIVE.log`, `SUMMARY_FIRST.txt`, scheduler source, VEXT logs and capture evidence.
 
-### Existing FULL VR lineage also recovered
-Actual result trees exist for:
-- `BF3VR_FULL_VR_V42_RESULT_20260817_004216.zip`
-- `BF3VR_FULL_VR_V43_RESULT_20260817_010003.zip`
-- `BF3VR_FULL_VR_V431_RESULT_20260817_011423.zip`
-- `BF3VR_FULL_VR_V50_RESULT_20260817_014548.zip`
+Primary COLD questions:
+- exact caller/owner at native eye boundary;
+- exact L/R image-bearing resources;
+- whether resource identities alternate or remain stable per eye;
+- whether L and R belong to the same Present and same simulation/tracking contract;
+- whether those native eye surfaces can be handed directly to the already-proven x86->x64 OpenXR transport.
 
-The v4.2/v4.3/v4.3.1/v5.0 result trees contain combinations of:
-- `BF3VR_NATIVE.log`
-- `BF3VR_XR64.log`
-- `BF3VR_XR64.stderr.log`
-- `FULLVR_STATUS.txt`
-- `INJECT.log`
-- VU logs
-- `XR_EYE_CAPTURES`
-- source snapshots
-- postmortem/support notes.
+**STOP:** no replacement boundary/output/pair/ABI probe until these are read.
 
-Package/source lineage includes:
-- `BF3VR_FULL_VR_v4.2_VISUAL_GEOMETRY_FIX_ONECLICK`
-- `BF3VR_FULL_VR_v4.3_PROVEN_HEAD_RIGHT_VIEWMODEL_ONECLICK`
-- `BF3VR_FULL_VR_v4.3.1_OBSERVER_CORE_FIX_ONECLICK`
-- `BF3VR_FULL_VR_v5.0_REAL_GEOMETRY_STEREO_RIGHT_HAND_ONECLICK`
+## NEXT 3 — LATE v1.24 TRUE-STEREO / INVVP / CAUSAL-FORCE RESULTS
+Recover actual verdicts and interpret saved eye captures for:
+- `BF3VR_NATIVE_MVP_RESULT_V124_TRUE_STEREO_SHADOW_SAFE_run_v124_true_stereo_20260817_164231.zip`
+- `BF3VR_NATIVE_MVP_RESULT_V124_INVVP_CLOSURE_20260817_172925.zip`
+- `BF3VR_NATIVE_MVP_RESULT_V124_CAUSAL_FORCE_20260817_183956.zip`
 
-Names are NOT proof. The actual result/status/logs must be recovered before promoting claims.
+Determine whether this branch already closed any projection/deferred/shadow facts that the Two-Key native line still needs.
 
-## KNOWN EARLIER FULL VR VERDICT
-The earlier v4.0 run at `20260816_235950` is explicitly **PARTIAL** and did not reach the intended runtime path:
-- OPENXR_SESSION=NO
-- TARGET_SWAPCHAIN=NO
-- CENTER_CAMERA=NO
-- SCENE_DEPTH_SELECTED=NO
-- CENTER_FRAME_PUBLISHED=NO
-- VR_VISIBLE=NO
-- SAME_TICK_DEPTH_STEREO=NO
-- TEMPORAL_COHERENCE=NO
-- RIGHT_CONTROLLER_ACTIONS=NO
-- RIGHT_CONTROLLER_POSE=NO
-- RIGHT_HAND_WEAPON_OFFSET_BOUND=NO
-- RIGHT_ENGINE_AIM_BOUND=NO
+## NEXT 4 — USER-VISIBLE OUTCOME RECONCILIATION
+Tie headset observations to exact result timestamps wherever possible.
 
-Do not project this v4.0 verdict onto v4.2/v4.3/v4.3.1/v5.0. Those are later real result runs.
+Counters are subordinate to actual binocular output. V431 demonstrates why: all major plumbing fields were green while eye captures still exposed a fundamental disocclusion defect.
 
-## NEXT 1 — RECOVER LATE RESULT VERDICTS
-Highest priority, no game launch:
-1. Recover/read `FULLVR_STATUS.txt` from V42, V43, V431 and V50.
-2. Recover `V41_VISUAL_FAILURE_ROOT_CAUSE.txt`, `V42_CAMERA_REGRESSION_POSTMORTEM.txt`, `V431_FAILURE_POSTMORTEM.txt`, and `V4_0_1_RESULT_REVIEW_AND_V41_FIX.txt`.
-3. Recover the native-eye sequence summaries/logs for boundary, output, pair capture and render-owner ABI closure.
-4. Recover any user-visible headset observations tied to those exact result timestamps.
-5. Classify every result as PROVEN / SUPPORTED / FALSIFIED / INFRASTRUCTURE-ONLY / PREPARED-UNRUN.
-
-## NEXT 2 — RECOMPUTE THE REAL GATE
-After recovery, ask only:
-- Did V50 or the later native-eye sequence already identify usable LEFT/RIGHT image-bearing surfaces?
-- Did any run already send native same-frame geometry to OpenXR?
-- What failed first: native eye ownership, projection, OpenXR transport, camera integration, viewmodel, or controller path?
-- Is the Two-Key native scheduler still the strongest primary architecture after the V42-V50 evidence?
-
-Only then choose KEEP / ADAPT / STOP.
+## RECOMPUTED ARCHITECTURAL ORDER
+1. **Two-Key native same-Present scheduler + existing native-eye/output/ABI continuation** — primary path.
+2. **V50 integrated real-geometry branch** — potentially valuable, verdict UNKNOWN until actual result payload is recovered.
+3. **V42/V431 depth reprojection** — fallback/integration donor only; final normal-VR architecture falsified.
+4. **AER frame N/N+1** — diagnostic only.
 
 ## FIVE-LINE PREFLIGHT FOR ANY FUTURE LIVE
-**Do not fill this from assumptions. Fill it only after the late-result recovery above.**
+Do not fill this from assumptions. It remains intentionally blocked until the cold recovery above is exhausted.
 
-MISSING FACT: PENDING late-result recovery.
-WHY NOT COLD: currently false — COLD artifacts remain unexhausted.
-PASS: not yet defined.
-FAIL: not yet defined.
-BASELINE MUST HOLD: Two-Key causal native scheduler evidence and all previously proven CameraEntity/OpenXR infrastructure remain preserved.
+MISSING FACT: PENDING remaining exact-result recovery.
+WHY NOT COLD: currently false — high-value existing COLD RESULT artifacts remain unread.
+PASS: not yet honestly definable.
+FAIL: not yet honestly definable.
+BASELINE MUST HOLD: Two-Key native same-Present scheduler proof, proven CameraEntity/OpenXR transport, and all newly recovered V42/V431 plumbing facts remain intact.
 
-Because `WHY NOT COLD` is currently false, **no new LIVE/BAT/DLL/oracle/probe is justified yet.**
+Because `WHY NOT COLD` is currently false, **no new LIVE/BAT/DLL/oracle/probe/capture is justified yet.**
 
-## PRESERVED STRONG FACT
-`BF3VR_TWO_KEY_NATIVE_STEREO_RESULT_20260818_022103.zip` remains strong causal evidence:
-- Frostbite stereoEnable alone: ~1x render work and no L/R eye switches;
-- stereoEnable + forced NvAPI IsActivated: LEFT=4079, RIGHT=4079, opposite same-Present transitions=7750;
-- draws/present ~2.00x, clearDS ~2.00x, full RT binds ~1.99x.
-
-This proves a serious native same-Present dual-eye scheduler candidate, but later result lineage must decide how far that path was already integrated.
-
-## REVERSE-SDK CANDIDATE MAP
-JetSpeedBF3 lineage confirms useful candidate structure only, not retail addresses:
-- RenderViewDesc stereoSeparation `+0x64`
-- stereoConvergence `+0x68`
-- RenderView viewMatrix `+0x200`
-- projectionMatrix `+0x2C0`
-- viewProjectionMatrix `+0x3C0`
-- RenderView size `0x480`
-
-Use this only to interpret recovered runtime ownership/provenance. Do not transplant old absolute addresses.
-
-## FALLBACK
+## PRESERVED FALLBACK
 `BF3VR_OPENXR_SINGLE_FRAME_TETHER_DEPTH_v2.3.4_SERVER_NONBLOCK_FIX.zip`
-SHA256 `3a5e64c541b6369319c96774b940eea11fa4fa41ece2590ae0d8ea422f4e9e7d` remains preserved as fallback, not current work.
+SHA256 `3a5e64c541b6369319c96774b940eea11fa4fa41ece2590ae0d8ea422f4e9e7d`.
 
 ## DO NOT REPEAT
-- another native-eye boundary observer before recovering the existing one;
-- another output/pair capture before recovering the existing v0.3.0/v0.3.1 lineage;
-- another render-owner ABI probe before recovering v0.2.3/v0.2.4 results;
+- V42/V431 single-center depth warp as a claimed final renderer;
+- V431 weapon-offset readback as claimed physical Touch ownership;
+- another native-eye boundary observer before reading the existing result;
+- another output/pair capture before reading v0.3.x existing results;
+- another render-owner ABI probe before reading v0.2.x results;
 - AER frame N/N+1 as final stereo;
 - broad F-key tuning;
 - CameraEntity rediscovery;
 - `+0x2A3020` full RenderView hypothesis;
 - server-PDB renderer byte transfer;
 - View-only matrix surgery;
-- broad Total Recon while existing late results remain unread;
-- new depth transport while the native path's later results remain unclassified.
+- broad Total Recon while exact result payloads remain unread.
