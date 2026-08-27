@@ -1,70 +1,65 @@
 # BF3VR — CORPUS MANIFEST
 
-Updated: 2026-08-24.
+Updated: 2026-08-27.
 
-Project status: **FROZEN / STOPPED**.
+Project status: **ACTIVE — COLD RESULT RECOVERY**.
 
-## Primary preserved handoff
+## Primary preserved historical handoff
 `BF3VR_MASTER_HANDOFF_FULL_20260816.md`
 
-Verified library identity during this sync:
+Verified Library identity:
 - size: `20,979,007` bytes
 - rendered lines: `335,611`
 - SHA256: `8F70FD7389BFB86169308AC2ADBCFA769218D47714497F83845DB1D9BCF90D85`
 
 Role:
-- consolidated historical BF3VR research/corpus;
-- normalized engineering model in sections 0–25;
+- consolidated pre-Aug-17 BF3VR research/corpus;
 - appendices preserve code snapshots, result/log excerpts, tables, VRO material, PDB symbol dictionaries, old dossiers and branch ancestry;
-- historical appendix comments can contradict later findings, so normalized top sections take precedence.
+- historical conclusions can be superseded by later exact RESULT artifacts.
 
-The 20 MB monolithic handoff is intentionally not duplicated wholesale into ordinary Git history. Its active engineering truth is now decomposed into:
-- `docs/STATE.md`
-- `docs/SYNC.md`
-- `docs/PROVEN.md`
-- `docs/FALSIFIED.md`
-- `docs/NEXT.md`
-- `docs/EXPERIMENTS.md`
-- `docs/OPEN_QUESTIONS.md`
-- `docs/ENVIRONMENT.md`
-- `docs/GATES.md`
-- `research/RESULT_INDEX.md`
-- `research/HIGH_VALUE_TARGETS.md`
-- `tools/TOOL_INDEX.md`
-- `runtime/BASELINE.md`
+## Current authority order
+1. `research/EVIDENCE_HANDOFF_20260827.md`
+2. `docs/SYNC.md`
+3. `docs/STATE.md`
+4. `docs/NEXT.md`
+5. `docs/PROVEN.md` / `docs/FALSIFIED.md`
+6. `docs/EXPERIMENTS.md`
+7. `research/RESULT_INDEX.md`
+8. original V42/V43/V431/V50 and post-Two-Key result artifacts
+9. `BF3VR_MASTER_HANDOFF_FULL_20260816.md` for older history
+10. donor/source inference only after exact retail/runtime evidence.
+
+## Newly normalized late-result facts
+- Two-Key native same-Present scheduler result is the strongest causal renderer anchor.
+- V42 proves center-color+depth OpenXR/controller/aim integration, not native geometry.
+- V43 is an observer-core infrastructure failure.
+- V431 proves plumbing but its eye captures/postmortem falsify one-center-frame depth warp as final normal VR and falsify interpreting weapon-offset readback as physical Touch placement.
+- V50 actual RESULT exists but payload verdict remains UNKNOWN in the currently accessible Library evidence.
+- post-Two-Key native eye boundary/output/pair/ABI result lineage exists and must be recovered before equivalent new work.
+- late v1.24 true-stereo/INVVP/causal-force results also remain to classify.
 
 ## Important preserved families
-- VeniceEXT CameraEntity / body-follow / 6DoF experiments
+- VeniceEXT CameraEntity / body-follow / 6DoF
 - native MVP GPU/OpenXR transport
 - true two-eye OpenXR projection
 - D3D11 camera packet + downstream inverse-VP discovery
-- AER / coherence / pair-pose latch families
-- OpenXR x64 visibility/bootstrap and game-feed takeover work
-- NVAPI boot-gate experiments
-- controller external-aim branch
+- AER / coherence / pair-pose latch
+- NVAPI boot-gate and Two-Key native scheduler experiments
+- controller external-aim / full-VR Right Touch integration
 - beta/PDB/reflection archaeology
-- retail static / D3D11 constant-buffer census
-- Porous / Total Recon / Bloodhound / Observatory infrastructure
-- v2.2 / v2.3 typed depth-transport line
+- Porous / Total Recon / Bloodhound / Observatory corpus infrastructure
+- V42/V43/V431/V50 FULL-VR lineage
+- post-Two-Key native eye boundary/output/ABI lineage
+- v2.2 / v2.3 typed depth-transport fallback line
 
 ## Historical beta/source lineage
-High-value build labels preserved for candidate generation:
+High-value build labels:
 - Jul 13 2011 PC build `749691`
 - Jul 27 2011 PC build `760867`
 - Aug 8 2011 PS3 DevKit build `773908`
 - Sep 22 2011 Open Beta build `862700`
 
-Open Beta server PDB remains a names/signatures dictionary. Its renderer function bodies are frequently stubs and are not a valid byte-transfer source for retail hooks.
+Open Beta PDB remains names/signatures/structure vocabulary only. Retail runtime proof is separate.
 
-## Resume authority
-1. `docs/SYNC.md`
-2. `docs/STATE.md`
-3. `docs/NEXT.md`
-4. `docs/PROVEN.md` / `docs/FALSIFIED.md`
-5. `research/RESULT_INDEX.md`
-6. `research/HIGH_VALUE_TARGETS.md`
-7. exact evidence in the master handoff / original result ZIPs
-8. donor/source inference only after the above
-
-## Freeze rule
-Do not create a new broad LIVE/analyzer merely because the corpus is large. Exact resume target is the v2.3.4 typed depth-transport experiment unless newer preserved evidence is found first.
+## Current cold-recovery rule
+Do not create new broad LIVE/analyzers while V50, post-Two-Key native-eye/output/ABI and late v1.24 exact results remain unread. Existing exact RESULT evidence has priority over rebuilding experiments.
