@@ -1,17 +1,14 @@
 # BF3VR — PROVEN
 
-Updated: 2026-08-24 from the 2026-08-16 master handoff plus preserved runtime evidence through 2026-08-18.
+Updated: 2026-08-27 after direct recovery of FULL-VR V42/V43/V431 status/log evidence. This file records narrow accepted facts only; visually rejected architectures belong in `FALSIFIED.md` even when their plumbing worked.
 
-## Native Two-Key same-Present scheduler — strongest latest proof
+## Native Two-Key same-Present scheduler — strongest causal renderer proof
 Artifact: `BF3VR_TWO_KEY_NATIVE_STEREO_RESULT_20260818_022103.zip`.
-Oracle: `BF3VR TWO-KEY NATIVE STEREO ORACLE v0.1.0`.
 
 Three causal phases were executed with no OpenXR, CameraEntity, AER or matrix patch:
 - A: `stereoEnable=false`, no forced NvAPI activation.
-- B: `stereoEnable=true`, no forced NvAPI activation.
+- B: `stereoEnable=true`, NvAPI not forced.
 - C: `stereoEnable=true` plus forced NvAPI `IsActivated=true`.
-
-Runtime settings were writable and restored after the test.
 
 Observed controls:
 - B produced L/R eye switches `0/0` and approximately control-level render work.
@@ -25,9 +22,42 @@ Observed full gate:
 - clearDS/present ~2.00x control
 - fullRT/present ~1.99x control
 
-**PROVEN causal statement:** in the tested BF3/VU runtime, Frostbite `stereoEnable=true` by itself is insufficient, but combining it with an activated NV stereo gate causes the renderer to enter alternating LEFT/RIGHT eye states inside the **same Present interval**, accompanied by approximately doubled independent render-work metrics.
+**PROVEN causal statement:** in the tested BF3/VU runtime, Frostbite `stereoEnable=true` alone is insufficient, but combining it with an activated NV stereo gate makes the renderer enter alternating LEFT/RIGHT eye states inside the same Present interval while independent render-work metrics approximately double.
 
-Status remains `SAMEFRAME_DUAL_EYE_STRONG_CANDIDATE`, not finished VR: exact L/R image resources and their simulation/pose identity are still open.
+This is a native scheduler proof, not yet exact L/R image-resource or finished OpenXR proof.
+
+## V42 / V431 center-frame OpenXR integration plumbing
+Artifacts:
+- `BF3VR_FULL_VR_V42_RESULT_20260817_004216.zip`
+- `BF3VR_FULL_VR_V431_RESULT_20260817_011423.zip`
+
+Across these successful plumbing runs the following were actually live:
+- OpenXR session;
+- target BF3 swapchain capture;
+- center camera acquisition;
+- scene-depth selection;
+- center-frame publication;
+- visible BF3 feed in OpenXR;
+- same-tick center-color/depth stereo reprojection;
+- projection closure;
+- Right Touch actions and pose;
+- stable engine aim path;
+- head-camera integration;
+- stable first-person viewmodel telemetry/readback.
+
+V431 additionally recorded 84 head-lock markers, zero HMD sanity rejects and thousands of viewmodel rotation markers while the pipeline remained live.
+
+**PROVEN scope:** BF3 center color+depth, camera, Touch and aim state can be integrated into the existing x86->x64 OpenXR transport in one live pipeline.
+
+**Important limit:** these facts do NOT prove hidden-surface-correct binocular geometry. V42/V431 explicitly used one center simulation image plus reprojection and did not use native dual-geometry reentry. The final visual adequacy of that architecture is falsified separately in `FALSIFIED.md`.
+
+## V43 infrastructure diagnosis
+Artifact: `BF3VR_FULL_VR_V43_RESULT_20260817_010003.zip`.
+
+The run reached OpenXR, target swapchain, Right Touch pose/actions, head-camera, aim and viewmodel telemetry but failed center/depth/visual closure because the D3D11 observer failed to enable the Draw hook:
+`MH_EnableHook Draw idx=13 ... failed=9`, followed by a fatal observer installation failure.
+
+**PROVEN narrow statement:** V43 was an observer-core infrastructure regression, not a scientific renderer-negative result.
 
 ## Engine camera ownership
 Working chain:
@@ -114,7 +144,9 @@ Reflection retained:
 - `FirstPersonCameraData.Offset +0x0010`
 - `FirstPersonCameraData.Rotation +0x0040`
 
-`weaponTransform` remains useful as a read-only muzzle/aim oracle. End-to-end controller ballistics and visible weapon ownership are not yet proven.
+Right-controller action/pose transport and stable engine-aim plumbing are proven in V42/V431, but end-to-end physical Touch-owned visible weapon transform and ballistic ownership remain open.
+
+`weaponTransform` remains useful as a read-only muzzle/aim oracle.
 
 ## Frostbite native-stereo architecture vocabulary
 Open Beta PDB/reflection supports these architecture concepts:
@@ -130,7 +162,7 @@ Open Beta PDB/reflection supports these architecture concepts:
 - `ClientCameraManager::buildRenderViewParams`
 - `WorldRenderer::drawRootView`
 
-The Two-Key runtime result upgrades this from merely architectural vocabulary: a native eye-state scheduler is now causally observed in retail/VU runtime, although exact image resource ownership remains open.
+The Two-Key runtime result upgrades this from merely architectural vocabulary: a native eye-state scheduler is causally observed in retail/VU runtime, although exact image resource ownership remains open.
 
 ## Reverse-SDK RenderView structure — lineage evidence
 JetSpeedBF3 reverse-SDK lineage preserves a useful relative layout candidate:
@@ -153,4 +185,4 @@ The Open Beta server PDB remains valuable as a dictionary of Frostbite names/sig
 ## Depth fallback precursor facts
 In v2.2, direct creation/sharing of the tested `R24G8_TYPELESS` path failed with `hr=0x80070057 (E_INVALIDARG)` at 2560x1440. This motivated the private-typeless -> typed-carrier design.
 
-The exact prepared v2.3.4 package remains preserved as fallback, but the later Two-Key native scheduler result is now the primary path.
+The exact prepared v2.3.4 package remains preserved as fallback. The later Two-Key native scheduler is the primary architecture, while the V431 visual result establishes that one-center-frame depth reprojection is not acceptable as final normal VR.
