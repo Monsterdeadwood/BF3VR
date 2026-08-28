@@ -5,12 +5,13 @@
     {"id":"BF3-RECOVER-V50-POST-TWOKEY","status":"ACTIVE","summary":"recover V50 and post-Two-Key native-eye output ABI evidence before new LIVE work","aliases":["recover V50 post-Two-Key native-eye evidence"],"fingerprints":["V50 post Two Key recovery"],"evidence_ids":["BF3-EV-TWOKEY","BF3-EV-V50-INVENTORY"]},
     {"id":"BF3-NATIVE-TWOKEY-SCHEDULER","status":"PROVEN","summary":"native same-Present two-eye scheduler under Frostbite stereo and NvAPI activation","aliases":["Two-Key native stereo scheduler"],"fingerprints":["Two Key native scheduler"],"evidence_ids":["BF3-EV-TWOKEY"]},
     {"id":"BF3-CENTER-DEPTH-FINAL","status":"FALSIFIED","summary":"single center color plus depth reprojection as final normal VR renderer","aliases":["center depth reprojection final"],"fingerprints":["center depth final renderer"],"evidence_ids":["BF3-EV-V431"]},
-    {"id":"BF3-AER-ADJACENT-FINAL","status":"FALSIFIED","summary":"adjacent-frame alternate-eye rendering as final coherent stereo renderer","aliases":["AER adjacent frame final"],"fingerprints":["adjacent frame AER"],"evidence_ids":[]},
-    {"id":"BF3-REENTRY-2A3020","status":"FALSIFIED","summary":"0x2A3020 as full RenderView re-entry owner","aliases":["2A3020 reentry"],"fingerprints":["2A3020 RenderView reentry"],"evidence_ids":[]}
+    {"id":"BF3-AER-ADJACENT-FINAL","status":"FALSIFIED","summary":"adjacent-frame alternate-eye rendering as final coherent stereo renderer","aliases":["AER adjacent frame final"],"fingerprints":["adjacent frame AER"],"evidence_ids":["BF3-EV-SYNC-CLOSED-20260827"]},
+    {"id":"BF3-REENTRY-2A3020","status":"FALSIFIED","summary":"0x2A3020 as full RenderView re-entry owner","aliases":["2A3020 reentry"],"fingerprints":["2A3020 RenderView reentry"],"evidence_ids":["BF3-EV-SYNC-CLOSED-20260827"]}
   ],
   "evidence": [
     {"id":"BF3-EV-TWOKEY","class":"RESULT","ref":"BF3VR_TWO_KEY_NATIVE_STEREO_RESULT_20260818_022103.zip"},
     {"id":"BF3-EV-V431","class":"RESULT","ref":"BF3VR_FULL_VR_V431_RESULT_20260817_011423.zip"},
-    {"id":"BF3-EV-V50-INVENTORY","class":"INVENTORY","ref":"BF3VR_FULL_VR_V50_RESULT_20260817_014548.zip payload pending recovery"}
+    {"id":"BF3-EV-V50-INVENTORY","class":"INVENTORY","ref":"BF3VR_FULL_VR_V50_RESULT_20260817_014548.zip payload pending recovery"},
+    {"id":"BF3-EV-SYNC-CLOSED-20260827","class":"CANONICAL_STATE","ref":"docs/SYNC.md falsified/closed renderer paths","repo_path":"docs/SYNC.md"}
   ]
 }
