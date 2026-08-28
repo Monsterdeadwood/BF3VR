@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "BF3VR",
   "claims": [
-    {"id":"BF3-RECOVER-V50-POST-TWOKEY","status":"ACTIVE","summary":"recover V50 and post-Two-Key native-eye output ABI evidence before new LIVE work","aliases":["recover V50 post-Two-Key native-eye evidence"],"fingerprints":["V50 post Two Key recovery"],"evidence_ids":["BF3-EV-TWOKEY","BF3-EV-V50-INVENTORY"]},
+    {"id":"BF3-RECOVER-V50-POST-TWOKEY","status":"ACTIVE","summary":"recover V50 and post-Two-Key native-eye output ABI evidence before new LIVE work","aliases":["recover V50 post-Two-Key native-eye evidence"],"fingerprints":["V50 post Two Key recovery"],"state_anchor":"COLD RECOVER V50 + POST-TWO-KEY NATIVE-EYE/OUTPUT/ABI + LATE v1.24 VERDICTS/CAPTURES","evidence_ids":["BF3-EV-TWOKEY","BF3-EV-V50-INVENTORY"]},
     {"id":"BF3-NATIVE-TWOKEY-SCHEDULER","status":"PROVEN","summary":"native same-Present two-eye scheduler under Frostbite stereo and NvAPI activation","aliases":["Two-Key native stereo scheduler"],"fingerprints":["Two Key native scheduler"],"evidence_ids":["BF3-EV-TWOKEY"]},
     {"id":"BF3-CENTER-DEPTH-FINAL","status":"FALSIFIED","summary":"single center color plus depth reprojection as final normal VR renderer","aliases":["center depth reprojection final"],"fingerprints":["center depth final renderer"],"evidence_ids":["BF3-EV-V431"]},
     {"id":"BF3-AER-ADJACENT-FINAL","status":"FALSIFIED","summary":"adjacent-frame alternate-eye rendering as final coherent stereo renderer","aliases":["AER adjacent frame final"],"fingerprints":["adjacent frame AER"],"evidence_ids":["BF3-EV-SYNC-CLOSED-20260827"]},
