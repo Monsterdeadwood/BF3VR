@@ -1,3 +1,7 @@
+RESEARCH_DOC_CLASS: CONVERGENCE
+EVIDENCE_ID: BF3-EV-HDR-R1-CONVERGENCE-20260829
+CLAIM_ID: BF3-R1-OPTICS-SEAM
+
 # BF3VR — HDR / R1 EVIDENCE RECONCILIATION — 2026-08-29
 
 Purpose: reconcile the Aug-28 post-Two-Key/HDR evidence that was recovered after the 2026-08-27 GitHub checkpoint. This is a state/evidence correction only. No renderer code, package or LIVE experiment is changed here.
