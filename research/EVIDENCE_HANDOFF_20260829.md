@@ -1,3 +1,5 @@
+RESEARCH_DOC_CLASS: SYNC
+
 # BF3VR — EVIDENCE HANDOFF — 2026-08-29
 
 Purpose: compact restart contract after recovering the Aug-28 post-Two-Key output/HDR evidence that supersedes the older 2026-08-27 recovery gate.
