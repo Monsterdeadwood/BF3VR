@@ -1,96 +1,180 @@
 # BF3VR — FALSIFIED / CLOSED / STOPPED
 
-Updated: 2026-08-27 after direct recovery of V42/V43/V431 result content and `V431_FAILURE_POSTMORTEM.txt`. Reopen a path only with materially new independent evidence.
+Updated: **2026-08-29 after post-Two-Key/HDR evidence reconciliation.**
+
+Reopen a path only with materially new independent evidence.
+
+## `DEPTH-DEPENDENT BINOCULARITY = PROVEN` as a current canonical label
+
+**DEMOTED / OVERCLAIM.**
+
+The Aug-28 HDR result proves complete, distinct same-Present FP16 LEFT/RIGHT world images and shows that ordinary adjacent-Present camera motion is not the explanation for their difference.
+
+However the preserved quantitative excerpt behind the earlier promotion gives median L/R displacement and temporal control, not an explicit near/mid/far disparity table. A stricter parallel analysis of the same lineage reported world features remaining close to a common horizontal shift, consistent with earlier depth-sampled evidence.
+
+No later executed physical-eye-origin causal result was recovered between the HDR result and the R1 role summary that repeated the stronger label.
+
+Therefore:
+
+```text
+DISTINCT SAME-PRESENT HDR EYES = PROVEN
+PHYSICAL QUEST-CORRECT 1/Z BINOCULARITY = NOT_PROVEN
+```
+
+Do not use the older shorthand as justification for skipping the per-eye optics/view ownership gate.
+
+## Persistent separate `TextureLeft` / `TextureRight` required for native stereo
+
+**FALSIFIED requirement.**
+
+Executed post-Two-Key/HDR evidence shows Frostbite can serially reuse one logical D3D11 resource across LEFT and RIGHT eye epochs while producing different eye contents.
+
+Do not judge eye correctness from COM pointer equality alone.
+
+## `strongest compatible RGBA8` / most-bound-RTV ranking as final eye-source ownership
+
+**FALSIFIED as production selector.**
+
+Early capture variants missed RIGHT because dominant FP16 fmt=10 resources were incompatible with RGBA8-only readback. Later ranking variants successfully captured L/R pairs but could select false-color/G-buffer resources.
+
+The completed FP16 HDR checkpoint supersedes heuristic RTV ranking.
+
+**STOP:** no v0.3.x-style “smarter score” loop for final-eye discovery.
+
+## Real NVIDIA driver automatic stereoization as explanation for Two-Key doubled work
+
+**FALSIFIED in the Two-Key fake-handle experiment.**
+
+The fake eye handle returned success and updated local eye state/counters without forwarding fake eye selection to the real NVIDIA driver. The approximately doubled render work is therefore application/Frostbite behavior.
+
+Do not attribute the proven native scheduler to hidden driver-generated second-eye rendering in that run.
 
 ## Single-center-frame color+depth reprojection as final normal VR
+
 **FALSIFIED by V431 visual evidence.**
 
-V42 and V431 successfully ran the plumbing model:
-`ONE BF3 CENTER SIMULATION TICK -> CORRECTED UNION COLOR+DEPTH -> GUARDED TWO-EYE OPENXR REPROJECTION`.
+V42/V431 proved useful integration plumbing, but V431 saved eye output/postmortem showed foreground/disocclusion tearing. One center image cannot reconstruct geometry hidden from the center view but visible to one physical eye.
 
-V431 had OpenXR, camera, depth, same-tick reprojection, temporal/projection closure and controller/head telemetry all live. Nevertheless the saved XR eye captures and subsequent postmortem showed foreground/disocclusion tearing.
+Retain only as fallback/transport technology.
 
-Root architectural reason: one center color+depth image cannot reconstruct geometry that is hidden from the center view but visible to one physical eye.
+## V431 weapon offset readback as physical Right Touch placement
 
-The v5 lineage explicitly retired the depth-warp renderer for this reason.
-
-**STOP:** do not present V42/V431 depth reprojection as “normal VR” or true native dual geometry. Retain it only as demonstrated transport/integration/fallback technology.
-
-## v4.3.1 weapon offset write/readback as proof of physical Right Touch placement
 **FALSIFIED.**
 
-V431 proved a stable BF3 first-person weapon-offset write/readback path and stable Right Touch/aim telemetry. But its architecture used flat-game baseline offset plus controller delta. The preserved postmortem explicitly states that this does not place the weapon at the physical Right Touch pose.
+Stable offset write/readback did not establish physical controller-space ownership. The old model used flat-game baseline plus controller delta.
 
-The v5 design therefore changed to absolute controller position and attempted `SoldierWeaponsComponent.weaponTransform` world-transform ownership.
+Physical visible weapon ownership remains open until independently proven after renderer closure.
 
-**STOP:** do not promote V431 offset stability into Touch-owned visible weapon ownership. That ownership remains open until independently proven.
+## V43 as renderer-negative result
 
-## V43 as a renderer-negative result
 **FALSIFIED interpretation.**
 
-`BF3VR_FULL_VR_V43_RESULT_20260817_010003.zip` was `PARTIAL` because the D3D11 observer failed to enable the Draw hook (`MH_EnableHook ... failed=9`) and aborted observer installation.
-
-OpenXR, target swapchain, head/controller/aim/viewmodel telemetry were alive.
-
-Therefore V43 is an infrastructure regression, not evidence that V42/V431 camera/depth/OpenXR architecture was impossible.
+V43 was PARTIAL because the D3D11 observer Draw hook failed to enable (`MH_EnableHook ... failed=9`). Treat as infrastructure failure, not evidence against the renderer architecture.
 
 ## Alternating-eye-across-frames as final renderer
-**FALSIFIED.** AER can make different L/R geometry, but measured pairs can belong to different game frames and different HMD poses. Example preserved evidence: LEFT poseSeq 3998 vs RIGHT poseSeq 4246. User-visible result included flicker, temporal tearing and divergent weapon poses.
 
-Dead-end statement:
-`LEFT_ON_FRAME_N / RIGHT_ON_FRAME_N+1` is not coherent stereo.
+**FALSIFIED.**
 
-Retain only the proof that per-eye geometry can reach OpenXR.
+AER can generate distinct geometry and send it to OpenXR, but eye images can belong to different simulation/tracking moments. Historical pair mismatch and user-visible temporal defects make N/N+1 stereo non-production.
 
-## `+0x2A3020` as full RenderView reentry
-**FALSIFIED.** Reentry produced stretched/deferred-looking incomplete geometry, consistent with an internal/subpass boundary rather than a full second world render.
+## `+0x2A3020` as full RenderView/world reentry
 
-Do not return to `+0x2A3020` as “almost the second eye.”
+**FALSIFIED.**
 
-## Patch only the main View matrix
-**CLOSED as final design.** The main 0x160 camera packet and downstream inverse-VP families require coherent V/P/VP/rotation-only-VP/camera-position state. View-only eye surgery can leave sky, deferred lighting and shadows on a different camera.
+Reentry produced stretched/incomplete/subpass-like output rather than a clean second world render.
 
-## `Client:UpdateFirstPersonTransform` as visible weapon owner
-**DISPROVEN / WEAK.** Large artificial `+0.75m` X/Z and `+45°` Y changes reached the hook but did not move the visible weapon/viewmodel as predicted. Do not use it as the primary final weapon owner without new evidence.
+## Patch only main View matrix
 
-## Open Beta dedicated-server PDB body transfer to retail renderer
-**DEAD END.** DIA symbol extraction is useful, but many renderer bodies in the server binary are stubs/stripped, e.g. tiny bodies for `WorldRenderModule::draw`, stereo setters and related functions. Early byte anchors also contained absolute addresses, generic instruction sequences and padding. Runtime transfer produced zero safe targets.
+**CLOSED as final design.**
 
-Keep the PDB as a names/signatures/architecture dictionary. Do not use server renderer bytes as retail hook signatures.
+Projection, VP, rotation-only/sky state, camera position and downstream inverse/deferred families must remain coherent. Prefer an upstream native per-eye semantic owner that allows Frostbite to derive dependent state automatically.
 
-## Direct shared `R24G8_TYPELESS` depth path
-**FAILED IN THE TESTED v2.2 PATH.** Shared creation at 2560x1440 returned `E_INVALIDARG`. Do not repeat the exact direct-typeless-share design. This does not establish the universal statement that typeless resources can never be shared on any D3D11.1/driver path.
+## `Client:UpdateFirstPersonTransform` as proven visible weapon owner
 
-## Post-start NVAPI enable toggle as sufficient stereo scheduler control
-**FALSIFIED in the tested oracle.** BF3/VU queried stereo enable during startup and post-start toggle did not change the observed schedule.
+**DISPROVEN / WEAK.**
 
-Nuance: this does **not** falsify Frostbite native stereo architecture itself. The later Two-Key experiment shows that Frostbite runtime stereo enablement plus an activated NV stereo gate together do wake the native same-Present eye scheduler.
+Large artificial translation/rotation reached the hook but did not move the visible weapon as predicted.
 
-## Old F-key tuning family as final calibration strategy
-**CLOSED.** Pairlock/eye-only variants and F2-F10 tuning did not produce an accepted coherent final image. Do not repeat them without a new concrete renderer target.
+## Open Beta dedicated-server renderer body bytes -> retail hook transfer
+
+**DEAD END.**
+
+PDB/source remains valuable for names, layouts and candidate call chains. Renderer body bytes from server builds are not retail hook authority.
+
+## Direct tested shared `R24G8_TYPELESS` depth path
+
+**FAILED IN THE TESTED v2.2 PATH.**
+
+Shared creation at 2560x1440 returned `E_INVALIDARG`. Do not repeat the exact design. This is not a universal D3D11 prohibition.
+
+## Post-start NVAPI enable toggle alone as sufficient scheduler control
+
+**FALSIFIED.**
+
+Two-Key later proved the stronger two-gate condition: Frostbite stereo enablement plus activated stereo gate.
+
+## Old F-key tuning family as production calibration
+
+**CLOSED.**
+
+Broad tuning is not a replacement for exact ownership and causal per-eye optics proof.
 
 ## Double application of HMD rotation
-**REJECTED integration model.** HMD/body rotation needs one authoritative camera application point; native/per-eye stage should not apply a second full head rotation.
+
+**FORBIDDEN / REJECTED MODEL.**
+
+CameraEntity owns the HMD center pose. Per-eye native construction must not apply a second full HMD rotation.
+
+## Late MINOR/RGBA8 finishing labels as world-eye source
+
+**FALSIFIED as primary world-eye checkpoint.**
+
+Late carrier/HUD/VU/composite phases are useful semantic lineage but the proven complete world-eye checkpoint is now the MAJOR FP16 HDR resource.
+
+## Late backbuffer as native eye-pair source
+
+**FALSIFIED as primary extraction target.**
+
+Eye identity can already be captured earlier at the proven HDR checkpoint before finishing collapses/reuses state.
+
+## Reverse Stereo Blit as primary architecture
+
+**DEMOTED.**
+
+Not required for the recovered application-side native HDR seam.
 
 ## TOTAL RECON as primary active path
-**STOPPED / ARCHIVE.** It produced useful corpus and passive counters but repeatedly introduced infrastructure failures before the renderer question was reached. Reuse narrow evidence components only when they directly reduce distance to the current gate.
 
-## Blocking VU client launch on server-log / Zeus readiness
-**FALSIFIED orchestration policy.** v2.3.3 never launched the client because a fresh server log stayed 0 bytes. Server readiness is telemetry, not a hard client-launch gate.
+**STOPPED / ARCHIVE.**
+
+Reuse narrow evidence only when it directly closes the current per-eye optics seam.
+
+## Blocking VU client launch on server-log/Zeus readiness
+
+**FALSIFIED orchestration policy.**
+
+Server readiness is telemetry, not a hard launch gate.
 
 ## Fragile PowerShell regex one-liners inside delayed-expansion BAT
-**CLOSED as critical preflight style.** In v2.3.1, CMD delayed expansion damaged `!` inside a regex lookbehind and broke PowerShell parsing. Prefer literal `findstr`, Python checks, and BAT files without BOM where cmd compatibility matters.
+
+**CLOSED as critical preflight style.**
+
+Use robust literal/Python checks where possible.
 
 ## Weapon/controller polish before renderer closure
-**STOPPED sequencing path.** Controller/aim transport may be harvested passively, but physical Touch-owned weapon work must not displace the current native-eye/output ownership gate.
 
-## Duplicate native-eye/output/ABI observer work
-**STOPPED while existing results remain unread.**
+**STOPPED sequencing path.**
 
-Existing artifacts already include:
-- native eye boundary result;
-- render-owner ABI results;
-- native eye output capture;
-- native eye pair-capture lineage.
+Controller/aim evidence may be harvested passively, but physical Touch-owned weapon/ballistics work must not displace the R1 optics gate.
 
-Do not rebuild equivalent probes until those exact existing results are recovered and shown to leave a specific missing fact.
+## Duplicate native-eye/output/ABI discovery
+
+**STOPPED.**
+
+The project now has:
+- causal same-Present scheduler proof;
+- stable eye epochs;
+- serial shared-resource model;
+- complete same-Present FP16 HDR world L/R checkpoint.
+
+Do not build another generic eye-boundary/output/pair/ABI probe. The next unresolved renderer problem is upstream per-eye optical/view ownership.
