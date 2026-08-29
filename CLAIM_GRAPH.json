@@ -2,7 +2,9 @@
   "schema_version": 1,
   "project": "BF3VR",
   "claims": [
-    {"id":"BF3-RECOVER-V50-POST-TWOKEY","status":"ACTIVE","summary":"recover V50 and post-Two-Key native-eye output ABI evidence before new LIVE work","aliases":["recover V50 post-Two-Key native-eye evidence"],"fingerprints":["V50 post Two Key recovery"],"state_anchor":"COLD RECOVER V50 + POST-TWO-KEY NATIVE-EYE/OUTPUT/ABI + LATE v1.24 VERDICTS/CAPTURES","evidence_ids":["BF3-EV-TWOKEY","BF3-EV-V50-INVENTORY"]},
+    {"id":"BF3-R1-OPTICS-SEAM","status":"ACTIVE","summary":"cold-close exact per-eye Frostbite view/optics ownership from one XrView epoch before dependent matrix and view-state derivation","aliases":["R1 optics seam","per-eye WorldViewDesc RenderView optics compiler"],"fingerprints":["XrView per-eye RenderView optics seam"],"state_anchor":"COLD close exact OpenXR LEFT/RIGHT optics insertion seam inside Frostbite native eye construction","evidence_ids":["BF3-EV-TWOKEY","BF3-EV-HDR-181930","BF3-EV-HDR-R1-CONVERGENCE-20260829"]},
+    {"id":"BF3-HDR-EYE-CHECKPOINT","status":"PROVEN","summary":"complete same-Present FP16 HDR lit-world LEFT and RIGHT checkpoints exist in the native major eye schedule","aliases":["HDR eye checkpoint","native HDR L R world checkpoint"],"fingerprints":["181930 FP16 HDR eye pair"],"evidence_ids":["BF3-EV-TWOKEY","BF3-EV-HDR-181930","BF3-EV-HDR-R1-CONVERGENCE-20260829"]},
+    {"id":"BF3-RECOVER-V50-POST-TWOKEY","status":"SUPERSEDED","summary":"recover V50 and post-Two-Key native-eye output ABI evidence before new LIVE work","aliases":["recover V50 post-Two-Key native-eye evidence"],"fingerprints":["V50 post Two Key recovery"],"state_anchor":"COLD RECOVER V50 + POST-TWO-KEY NATIVE-EYE/OUTPUT/ABI + LATE v1.24 VERDICTS/CAPTURES","evidence_ids":["BF3-EV-TWOKEY","BF3-EV-V50-INVENTORY","BF3-EV-HDR-R1-CONVERGENCE-20260829"]},
     {"id":"BF3-NATIVE-TWOKEY-SCHEDULER","status":"PROVEN","summary":"native same-Present two-eye scheduler under Frostbite stereo and NvAPI activation","aliases":["Two-Key native stereo scheduler"],"fingerprints":["Two Key native scheduler"],"evidence_ids":["BF3-EV-TWOKEY"]},
     {"id":"BF3-CENTER-DEPTH-FINAL","status":"FALSIFIED","summary":"single center color plus depth reprojection as final normal VR renderer","aliases":["center depth reprojection final"],"fingerprints":["center depth final renderer"],"evidence_ids":["BF3-EV-V431"]},
     {"id":"BF3-AER-ADJACENT-FINAL","status":"FALSIFIED","summary":"adjacent-frame alternate-eye rendering as final coherent stereo renderer","aliases":["AER adjacent frame final"],"fingerprints":["adjacent frame AER"],"evidence_ids":["BF3-EV-SYNC-CLOSED-20260827"]},
@@ -10,8 +12,10 @@
   ],
   "evidence": [
     {"id":"BF3-EV-TWOKEY","class":"RESULT","ref":"BF3VR_TWO_KEY_NATIVE_STEREO_RESULT_20260818_022103.zip"},
+    {"id":"BF3-EV-HDR-181930","class":"RESULT","ref":"BF3VR_NATIVE_HDR_SNAPSHOT_RESULT_20260828_181930.zip"},
+    {"id":"BF3-EV-HDR-R1-CONVERGENCE-20260829","class":"RETAIL_RESULT_CONVERGENCE","ref":"Aug-28 post-Two-Key/HDR evidence reconciliation and R1 gate correction","repo_path":"research/HDR_R1_RECONCILIATION_20260829.md"},
     {"id":"BF3-EV-V431","class":"RESULT","ref":"BF3VR_FULL_VR_V431_RESULT_20260817_011423.zip"},
-    {"id":"BF3-EV-V50-INVENTORY","class":"INVENTORY","ref":"BF3VR_FULL_VR_V50_RESULT_20260817_014548.zip payload pending recovery"},
+    {"id":"BF3-EV-V50-INVENTORY","class":"INVENTORY","ref":"BF3VR_FULL_VR_V50_RESULT_20260817_014548.zip payload historically pending recovery"},
     {"id":"BF3-EV-SYNC-CLOSED-20260827","class":"CANONICAL_STATE","ref":"docs/SYNC.md falsified/closed renderer paths","repo_path":"docs/SYNC.md"}
   ]
 }
