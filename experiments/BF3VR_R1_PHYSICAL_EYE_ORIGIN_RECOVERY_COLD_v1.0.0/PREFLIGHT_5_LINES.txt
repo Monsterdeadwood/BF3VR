@@ -1,0 +1,5 @@
+MISSING FACT: exact retail/VU writer/caller that changes RenderViewDesc.transform for LEFT/RIGHT after native setupViews fan-out and before RenderView::updateMatrices.
+WHY NOT COLD: existing Library/PDB/public-SDK COLD is saturated; remaining instruction-level provenance is inside the already-executed 033428 Bloodhound archive that is not accessible in this chat runtime.
+PASS: recovered old RESULT directly exposes transform writes/callers or proves identical center transform plus a later eye-origin actuator, with exact file/line/address provenance and no beta-to-retail RVA transfer.
+FAIL: archive lacks the needed disasm/decompile/xrefs, provenance is ambiguous, or only legacy +/-S/C projection writes are present with no physical transform ownership evidence.
+BASELINE MUST HOLD: read-only archive recovery only; no BF3/VU launch, injection, DLL build, memory write, capture, renderer mutation, or new LIVE experiment.
