@@ -15,6 +15,43 @@ Purpose: narrow the already-cold R1 optics question without changing runtime cod
 5. Preserved exact-retail/VU Bloodhound analysis of `BF3VR_BLOODHOUND_FULL_AUTOPSY_TURBO_RESULT_20260818_033428.zip` identifies a setupViews-like two-view construction path with approximately 0x1100-byte WorldViewDesc records, opposite `stereoSeparation` values and shared convergence feeding per-eye projection construction. This is strong target structural evidence for native per-eye projection divergence; exact PDB-to-retail symbol transfer is not claimed.
 6. Independent public BF3 reverse-SDK layout maps `RenderView::updateMatrices` to `0x006C3A90`; preserved retail root analysis independently calls `0x006C3A90` on the RenderView-like object immediately before consuming the canonical projection/view-at-origin/view-projection matrix region. This is a strong target structural anchor for the dependent-matrix compiler.
 
+## Recovered current / previous storage topology
+
+The same preserved exact-retail/VU analysis also closes an intermediate temporal-storage edge before shader `ViewState` compilation.
+
+Strong target structural mapping:
+
+```text
+WorldViewDesc source record, size 0x1100
+    +0x030  current RenderView      (0x480-byte block)
+    +0x4B0  previous RenderView     (0x480-byte block)
+    +0x930  secondary/streaming RenderView candidate
+
+WorldRenderer root ingest:
+    copy exact 0x1100 source record -> root +0x10
+
+therefore:
+    root +0x040  current RenderView
+    root +0x4C0  previous RenderView
+```
+
+The preserved root-ingest path separately copies the current and previous `0x480` RenderView blocks downstream. This is stronger than the public/reverse layout alone because it is recovered from the exact-retail/VU structural corpus.
+
+This does **not** yet classify the three `RenderView` arguments of `ShaderRenderContext::setView`, nor prove the final `ViewState` field mapping. It does establish a stricter temporal rule for the future XR graft: current-eye and previous-same-eye semantic optics must remain coherent before root/view-state compilation. A current-eye-only mutation is not temporally complete.
+
+## Effective legacy geometry versus byte-level transform ownership
+
+The executed normal/G-buffer evidence is functionally consistent with an eye-dependent projection/screen shift rather than a Quest-correct physical baseline: a physical camera-origin baseline should introduce material depth dependence, while the recovered pairs remain close to one global horizontal translation.
+
+Therefore the strongest working model is:
+
+```text
+legacy effective raster divergence = projection-dominated / nearly rigid
+Quest-correct physical eye baseline = still missing from proven lineage
+```
+
+This is **not** promoted to byte-level proof that `RenderViewDesc.transform_L == RenderViewDesc.transform_R`. A small, cancelled, overwritten or otherwise ineffective transform-side difference cannot be excluded until the exact retail/VU writer/caller is recovered.
+
 ## Deliberately NOT promoted
 
 Open Beta PDB contains:
@@ -28,7 +65,7 @@ Therefore these claims remain unproven:
 - that LEFT and RIGHT RenderView transforms differ before matrix derivation;
 - the exact retail/VU transform writer/caller to mutate;
 - the exact OpenXR asymmetric-frustum insertion mechanism (`viewportOffset` versus projection product replacement);
-- exact current/previous temporal propagation into ViewState.
+- exact propagation from the now-localized current/previous RenderView blocks into final shader `ViewState` semantics.
 
 ## Narrowed ownership law
 
@@ -40,7 +77,9 @@ Target architecture remains:
 ONE XrView pair / tracking generation
     -> CameraEntity center = BODY * HMD_CENTER
     -> native setupViews fan-out
-    -> per-eye RenderView semantic records
+    -> per-eye WorldViewDesc
+         -> current RenderView
+         -> previous RenderView
     -> ONE physical eye-baseline owner
     -> exact OpenXR asymmetric projection
     -> Frostbite updateMatrices / createViewStates
@@ -53,6 +92,6 @@ ONE XrView pair / tracking generation
 
 `COLD close exact retail/VU physical eye-origin actuator after native eye fan-out and before dependent matrix/view-state derivation`
 
-The broad question "where does per-eye RenderView/projection divergence exist?" is closed strongly enough for R1. The first unresolved edge is now the physical eye-origin writer/caller and its temporal/dependent-state closure.
+The broad question "where does per-eye RenderView/projection divergence exist?" is closed strongly enough for R1. The first unresolved edge is still the physical eye-origin writer/caller. The temporal subproblem is now narrower: current/previous storage exists before root ingest; only the exact propagation/compilation into shader `ViewState` remains unresolved.
 
 No LIVE is authorized by this convergence.
