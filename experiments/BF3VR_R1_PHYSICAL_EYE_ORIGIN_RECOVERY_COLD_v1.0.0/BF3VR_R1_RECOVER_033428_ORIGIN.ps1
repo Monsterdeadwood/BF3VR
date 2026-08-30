@@ -7,8 +7,9 @@ Set-StrictMode -Version 2.0
 $ErrorActionPreference = "Stop"
 $ExitCode = 0
 
-$TargetName = "BF3VR_BLOODHOUND_FULL_AUTOPSY_TURBO_RESULT_20260818_033428.zip"
-$ExpectedBytes = 102119286
+$TargetArchiveName = "BF3VR_BLOODHOUND_FULL_AUTOPSY_TURBO_RESULT_20260818_033428.zip"
+$ExpectedArchiveBytes = 102119286
+$TargetRunName = "RUN_FULL_AUTOPSY_V11_TURBO_20260817_053402"
 $Stamp = Get-Date -Format "yyyyMMdd_HHmmss"
 $ResultRoot = Join-Path $PSScriptRoot "RESULTS"
 $ResultDir = Join-Path $ResultRoot ("BF3VR_R1_PHYSICAL_EYE_ORIGIN_RECOVERY_RESULT_" + $Stamp)
@@ -37,25 +38,57 @@ function SafeName([string]$Rel) {
     return ($Rel -replace '[^A-Za-z0-9._-]', '_')
 }
 
+function KnownRunPaths {
+    return @(
+        "C:\GOG Games\Far Cry 2\BF3VR_BLOODHOUND_LAB_v1.0\RESULTS\$TargetRunName",
+        "D:\Games\BF\BF3VR_BLOODHOUND_LAB_v1.0\RESULTS\$TargetRunName",
+        "D:\Games\BF\BF3\BF3VR_BLOODHOUND_LAB_v1.0\RESULTS\$TargetRunName"
+    )
+}
+
+function KnownArchivePaths {
+    return @(
+        (Join-Path $PWD $TargetArchiveName),
+        (Join-Path $PSScriptRoot $TargetArchiveName),
+        "C:\GOG Games\Far Cry 2\BF3VR_BLOODHOUND_LAB_v1.0\RESULTS\$TargetArchiveName",
+        "D:\Games\BF\BF3VR_BLOODHOUND_LAB_v1.0\RESULTS\$TargetArchiveName",
+        "D:\Games\BF\BF3\BF3VR_BLOODHOUND_LAB_v1.0\RESULTS\$TargetArchiveName",
+        (Join-Path $env:USERPROFILE "Downloads\$TargetArchiveName"),
+        (Join-Path $env:USERPROFILE "Desktop\$TargetArchiveName")
+    )
+}
+
+function FindStaticRun {
+    if ($ArchivePath -and (Test-Path -LiteralPath $ArchivePath -PathType Container)) {
+        $resolved = (Resolve-Path -LiteralPath $ArchivePath).Path
+        if ((Split-Path -Leaf $resolved) -ne $TargetRunName) {
+            throw "Explicit directory is not the exact historical static RUN: $TargetRunName"
+        }
+        return $resolved
+    }
+
+    foreach ($p in (KnownRunPaths)) {
+        if (Test-Path -LiteralPath $p -PathType Container) {
+            return (Resolve-Path -LiteralPath $p).Path
+        }
+    }
+    return $null
+}
+
 function CandidateArchives {
     $hits = New-Object System.Collections.Generic.List[string]
     if ($ArchivePath) {
+        if (Test-Path -LiteralPath $ArchivePath -PathType Container) {
+            return @()
+        }
         if (-not (Test-Path -LiteralPath $ArchivePath -PathType Leaf)) {
-            throw "Explicit archive path does not exist: $ArchivePath"
+            throw "Explicit source path does not exist: $ArchivePath"
         }
         $hits.Add((Resolve-Path -LiteralPath $ArchivePath).Path)
         return @($hits)
     }
 
-    $known = @(
-        (Join-Path $PWD $TargetName),
-        (Join-Path $PSScriptRoot $TargetName),
-        "D:\Games\BF\BF3VR_BLOODHOUND_LAB_v1.0\RESULTS\$TargetName",
-        "D:\Games\BF\BF3\BF3VR_BLOODHOUND_LAB_v1.0\RESULTS\$TargetName",
-        (Join-Path $env:USERPROFILE "Downloads\$TargetName"),
-        (Join-Path $env:USERPROFILE "Desktop\$TargetName")
-    )
-    foreach ($p in $known) {
+    foreach ($p in (KnownArchivePaths)) {
         if ($p -and (Test-Path -LiteralPath $p -PathType Leaf)) {
             $hits.Add((Resolve-Path -LiteralPath $p).Path)
         }
@@ -64,18 +97,69 @@ function CandidateArchives {
         return @($hits | Select-Object -Unique)
     }
 
-    $roots = @("D:\Games\BF", (Join-Path $env:USERPROFILE "Downloads"), (Join-Path $env:USERPROFILE "Desktop"))
+    $roots = @("C:\GOG Games\Far Cry 2\BF3VR_BLOODHOUND_LAB_v1.0\RESULTS", "D:\Games\BF", (Join-Path $env:USERPROFILE "Downloads"), (Join-Path $env:USERPROFILE "Desktop"))
     foreach ($root in $roots) {
         if (-not $root -or -not (Test-Path -LiteralPath $root -PathType Container)) { continue }
         try {
-            Get-ChildItem -LiteralPath $root -Filter $TargetName -File -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
+            Get-ChildItem -LiteralPath $root -Filter $TargetArchiveName -File -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
                 $hits.Add($_.FullName)
             }
         } catch {
-            Log "Search warning for $root : $($_.Exception.Message)"
+            Log "Archive search warning for $root : $($_.Exception.Message)"
         }
     }
     return @($hits | Select-Object -Unique)
+}
+
+function ValidateStaticRun([string]$RunPath) {
+    $proof = Join-Path $RunPath "STATIC_RENDERER_PROOF_v1.1.7.md"
+    $ghidra = Join-Path $RunPath "GHIDRA_PROJECT_beta"
+    $layoutDir = Join-Path $RunPath "CORPUS\COLLECTED_KNOWLEDGE"
+    $layouts = @()
+    if (Test-Path -LiteralPath $layoutDir -PathType Container) {
+        $layouts = @(Get-ChildItem -LiteralPath $layoutDir -File -Filter "*RENDERVIEW_VERIFIED_LAYOUT_v1.2.txt" -ErrorAction SilentlyContinue)
+    }
+    @(
+        "source_mode=STATIC_RUN",
+        "run_name=$TargetRunName",
+        "path=$RunPath",
+        "static_renderer_proof_present=$([bool](Test-Path -LiteralPath $proof -PathType Leaf))",
+        "ghidra_project_beta_present=$([bool](Test-Path -LiteralPath $ghidra -PathType Container))",
+        "renderview_verified_layout_count=$($layouts.Count)"
+    ) | Set-Content -LiteralPath (Join-Path $ResultDir "SOURCE_IDENTITY.txt") -Encoding UTF8
+
+    if (-not (Test-Path -LiteralPath $proof -PathType Leaf)) {
+        throw "Exact static RUN directory exists but STATIC_RENDERER_PROOF_v1.1.7.md is missing; refusing to treat it as the historical evidence source."
+    }
+    return $layouts
+}
+
+function SelectArchiveSource {
+    $candidates = @(CandidateArchives)
+    if ($candidates.Count -eq 0) {
+        throw "Neither exact static RUN nor exact 033428 archive was found. Pass the historical RUN folder or archive as argument 1."
+    }
+
+    $candidateRows = New-Object System.Collections.Generic.List[string]
+    $valid = New-Object System.Collections.Generic.List[object]
+    foreach ($p in $candidates) {
+        $fi = Get-Item -LiteralPath $p
+        $sha = (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash
+        $candidateRows.Add(('{0}`t{1}`t{2}' -f $fi.Length,$sha,$fi.FullName))
+        if ($fi.Name -eq $TargetArchiveName -and $fi.Length -eq $ExpectedArchiveBytes) {
+            $valid.Add([pscustomobject]@{ Path=$fi.FullName; Length=$fi.Length; Sha=$sha })
+        }
+    }
+    Set-Content -LiteralPath (Join-Path $ResultDir "ARCHIVE_CANDIDATES.tsv") -Value (@("bytes`tsha256`tpath") + @($candidateRows)) -Encoding UTF8
+
+    if ($valid.Count -eq 0) {
+        throw "Archive candidate(s) found, but none match exact filename + expected byte size $ExpectedArchiveBytes."
+    }
+    $distinctHashes = @($valid | Select-Object -ExpandProperty Sha -Unique)
+    if ($distinctHashes.Count -gt 1) {
+        throw "Multiple exact-size copies have different SHA256 values. Re-run with an explicit archive path."
+    }
+    return $valid[0]
 }
 
 function WriteFailure([string]$Message) {
@@ -93,85 +177,112 @@ No BF3/VU process was launched. No injection, build, memory write, capture or re
 }
 
 try {
-    Log "BF3VR R1 physical-eye-origin recovery v1.0.0"
+    Log "BF3VR R1 physical-eye-origin recovery v1.0.1 RUN-FIRST"
     Log "READ_ONLY=YES; GAME_LAUNCH=NO; INJECTION=NO; BUILD=NO; MEMORY_WRITE=NO"
 
-    $candidates = @(CandidateArchives)
-    if ($candidates.Count -eq 0) { throw "Exact archive not found. Pass its full path as the first argument or place it under the known BF3VR Bloodhound RESULTS folder." }
+    $sourceMode = ""
+    $sourceRoot = ""
+    $chosen = $null
+    $runPath = FindStaticRun
+    $priorityFiles = New-Object System.Collections.Generic.List[object]
 
-    $candidateRows = New-Object System.Collections.Generic.List[string]
-    $valid = New-Object System.Collections.Generic.List[object]
-    foreach ($p in $candidates) {
-        $fi = Get-Item -LiteralPath $p
-        $sha = (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash
-        $candidateRows.Add(('{0}`t{1}`t{2}' -f $fi.Length,$sha,$fi.FullName))
-        if ($fi.Name -eq $TargetName -and $fi.Length -eq $ExpectedBytes) {
-            $valid.Add([pscustomobject]@{ Path=$fi.FullName; Length=$fi.Length; Sha=$sha })
-        }
-    }
-    Set-Content -LiteralPath (Join-Path $ResultDir "ARCHIVE_CANDIDATES.tsv") -Value (@("bytes`tsha256`tpath") + @($candidateRows)) -Encoding UTF8
+    if ($runPath) {
+        $sourceMode = "STATIC_RUN"
+        $sourceRoot = $runPath
+        Log "Using exact historical static RUN first: $runPath"
+        $layouts = @(ValidateStaticRun $runPath)
 
-    if ($valid.Count -eq 0) { throw "Archive candidate(s) found, but none match exact filename + expected byte size $ExpectedBytes." }
-    $distinctHashes = @($valid | Select-Object -ExpandProperty Sha -Unique)
-    if ($distinctHashes.Count -gt 1) { throw "Multiple exact-size copies have different SHA256 values. Re-run with an explicit archive path." }
+        $proof = Get-Item -LiteralPath (Join-Path $runPath "STATIC_RENDERER_PROOF_v1.1.7.md")
+        $priorityFiles.Add($proof)
+        foreach ($layout in $layouts) { $priorityFiles.Add($layout) }
+    } else {
+        $sourceMode = "ARCHIVE_FALLBACK"
+        $chosen = SelectArchiveSource
+        $ArchivePath = $chosen.Path
+        Log "Static RUN absent; archive fallback: $ArchivePath"
+        Log "Archive bytes: $($chosen.Length)"
+        Log "Archive SHA256: $($chosen.Sha)"
 
-    $chosen = $valid[0]
-    $ArchivePath = $chosen.Path
-    Log "Archive: $ArchivePath"
-    Log "Archive bytes: $($chosen.Length)"
-    Log "Archive SHA256: $($chosen.Sha)"
+        @(
+            "source_mode=ARCHIVE_FALLBACK",
+            "filename=$TargetArchiveName",
+            "expected_bytes=$ExpectedArchiveBytes",
+            "observed_bytes=$($chosen.Length)",
+            "observed_sha256=$($chosen.Sha)",
+            "path=$ArchivePath"
+        ) | Set-Content -LiteralPath (Join-Path $ResultDir "SOURCE_IDENTITY.txt") -Encoding UTF8
 
-    @(
-        "filename=$TargetName",
-        "expected_bytes=$ExpectedBytes",
-        "observed_bytes=$($chosen.Length)",
-        "observed_sha256=$($chosen.Sha)",
-        "path=$ArchivePath"
-    ) | Set-Content -LiteralPath (Join-Path $ResultDir "ARCHIVE_IDENTITY.txt") -Encoding UTF8
-
-    $sidecarCandidates = @(
-        ($ArchivePath + ".sha256"),
-        ($ArchivePath + ".sha256.txt"),
-        ([IO.Path]::ChangeExtension($ArchivePath,"sha256")),
-        (Join-Path (Split-Path -Parent $ArchivePath) "SHA256SUMS.txt")
-    ) | Select-Object -Unique
-    $sidecarOut = New-Object System.Collections.Generic.List[string]
-    foreach ($s in $sidecarCandidates) {
-        if (Test-Path -LiteralPath $s -PathType Leaf) {
-            $sidecarOut.Add("===== $s =====")
-            $sidecarOut.Add((Get-Content -LiteralPath $s -Raw -ErrorAction SilentlyContinue))
-        }
-    }
-    if ($sidecarOut.Count -gt 0) {
-        Set-Content -LiteralPath (Join-Path $ResultDir "SHA_SIDECAR_FOUND.txt") -Value @($sidecarOut) -Encoding UTF8
-    }
-
-    Log "Expanding primary archive..."
-    Expand-Archive -LiteralPath $ArchivePath -DestinationPath $ExtractRoot -Force
-
-    $nestedRows = New-Object System.Collections.Generic.List[string]
-    $nested = @(Get-ChildItem -LiteralPath $ExtractRoot -Recurse -File -Filter *.zip -ErrorAction SilentlyContinue | Sort-Object Length)
-    $expandedNested = 0
-    foreach ($z in $nested) {
-        $rel = RelPath $ExtractRoot $z.FullName
-        $sha = (Get-FileHash -LiteralPath $z.FullName -Algorithm SHA256).Hash
-        $action = "LIST_ONLY"
-        if ($expandedNested -lt 8 -and $z.Length -le 134217728) {
-            try {
-                $dest = Join-Path $NestedRoot (SafeName $rel)
-                New-Item -ItemType Directory -Force -Path $dest | Out-Null
-                Expand-Archive -LiteralPath $z.FullName -DestinationPath $dest -Force
-                $action = "EXPANDED_ONE_LEVEL"
-                $expandedNested++
-            } catch {
-                $action = "EXPAND_FAILED"
+        $sidecarCandidates = @(
+            ($ArchivePath + ".sha256"),
+            ($ArchivePath + ".sha256.txt"),
+            ([IO.Path]::ChangeExtension($ArchivePath,"sha256")),
+            (Join-Path (Split-Path -Parent $ArchivePath) "SHA256SUMS.txt")
+        ) | Select-Object -Unique
+        $sidecarOut = New-Object System.Collections.Generic.List[string]
+        foreach ($s in $sidecarCandidates) {
+            if (Test-Path -LiteralPath $s -PathType Leaf) {
+                $sidecarOut.Add("===== $s =====")
+                $sidecarOut.Add((Get-Content -LiteralPath $s -Raw -ErrorAction SilentlyContinue))
             }
         }
-        $nestedRows.Add(('{0}`t{1}`t{2}`t{3}' -f $z.Length,$sha,$action,$rel))
+        if ($sidecarOut.Count -gt 0) {
+            Set-Content -LiteralPath (Join-Path $ResultDir "SHA_SIDECAR_FOUND.txt") -Value @($sidecarOut) -Encoding UTF8
+        }
+
+        Log "Expanding primary archive..."
+        Expand-Archive -LiteralPath $ArchivePath -DestinationPath $ExtractRoot -Force
+        $sourceRoot = $ExtractRoot
+    }
+
+    $priorityDir = Join-Path $ResultDir "PRIORITY_PROOFS"
+    New-Item -ItemType Directory -Force -Path $priorityDir | Out-Null
+    $priorityRows = New-Object System.Collections.Generic.List[string]
+
+    if ($sourceMode -eq "STATIC_RUN") {
+        foreach ($p in $priorityFiles) {
+            $rel = RelPath $sourceRoot $p.FullName
+            $sha = (Get-FileHash -LiteralPath $p.FullName -Algorithm SHA256).Hash
+            $priorityRows.Add(('{0}`t{1}`t{2}' -f $p.Length,$sha,$rel))
+            Copy-Item -LiteralPath $p.FullName -Destination (Join-Path $priorityDir (SafeName $rel)) -Force
+        }
+    } else {
+        $foundPriority = @(Get-ChildItem -LiteralPath $sourceRoot -Recurse -File -ErrorAction SilentlyContinue | Where-Object {
+            $_.Name -eq "STATIC_RENDERER_PROOF_v1.1.7.md" -or $_.Name -like "*RENDERVIEW_VERIFIED_LAYOUT_v1.2.txt"
+        })
+        foreach ($p in $foundPriority) {
+            $rel = RelPath $sourceRoot $p.FullName
+            $sha = (Get-FileHash -LiteralPath $p.FullName -Algorithm SHA256).Hash
+            $priorityRows.Add(('{0}`t{1}`t{2}' -f $p.Length,$sha,$rel))
+            Copy-Item -LiteralPath $p.FullName -Destination (Join-Path $priorityDir (SafeName $rel)) -Force
+        }
+    }
+    Set-Content -LiteralPath (Join-Path $ResultDir "PRIORITY_FILES.tsv") -Value (@("bytes`tsha256`tpath") + @($priorityRows)) -Encoding UTF8
+
+    $nestedRows = New-Object System.Collections.Generic.List[string]
+    $expandedNested = 0
+    if ($sourceMode -eq "ARCHIVE_FALLBACK") {
+        $nested = @(Get-ChildItem -LiteralPath $sourceRoot -Recurse -File -Filter *.zip -ErrorAction SilentlyContinue | Sort-Object Length)
+        foreach ($z in $nested) {
+            $rel = RelPath $sourceRoot $z.FullName
+            $sha = (Get-FileHash -LiteralPath $z.FullName -Algorithm SHA256).Hash
+            $action = "LIST_ONLY"
+            if ($expandedNested -lt 8 -and $z.Length -le 134217728) {
+                try {
+                    $dest = Join-Path $NestedRoot (SafeName $rel)
+                    New-Item -ItemType Directory -Force -Path $dest | Out-Null
+                    Expand-Archive -LiteralPath $z.FullName -DestinationPath $dest -Force
+                    $action = "EXPANDED_ONE_LEVEL"
+                    $expandedNested++
+                } catch {
+                    $action = "EXPAND_FAILED"
+                }
+            }
+            $nestedRows.Add(('{0}`t{1}`t{2}`t{3}' -f $z.Length,$sha,$action,$rel))
+        }
     }
     Set-Content -LiteralPath (Join-Path $ResultDir "NESTED_ARCHIVES.tsv") -Value (@("bytes`tsha256`taction`tpath") + @($nestedRows)) -Encoding UTF8
 
-    $scanRoots = @($ExtractRoot)
+    $scanRoots = @($sourceRoot)
     if ($expandedNested -gt 0) { $scanRoots += $NestedRoot }
 
     $indexRows = New-Object System.Collections.Generic.List[string]
@@ -179,7 +290,7 @@ try {
     foreach ($root in $scanRoots) {
         Get-ChildItem -LiteralPath $root -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object {
             $rel = RelPath $root $_.FullName
-            $origin = if ($root -eq $ExtractRoot) { "PRIMARY" } else { "NESTED" }
+            $origin = if ($root -eq $sourceRoot) { $sourceMode } else { "NESTED" }
             $indexRows.Add(('{0}`t{1}`t{2}`t{3}' -f $_.Length,$_.Extension,$origin,$rel))
             $allFiles.Add([pscustomobject]@{ FullName=$_.FullName; Rel=$rel; Origin=$origin; Length=$_.Length; Ext=$_.Extension.ToLowerInvariant() })
         }
@@ -187,7 +298,7 @@ try {
     Set-Content -LiteralPath (Join-Path $ResultDir "FILE_INDEX.tsv") -Value (@("bytes`textension`torigin`tpath") + @($indexRows)) -Encoding UTF8
 
     $textExt = @(".txt",".log",".tsv",".csv",".json",".md",".asm",".s",".lst",".map",".xml",".yaml",".yml",".ini",".cfg",".c",".cc",".cpp",".h",".hpp",".py",".ps1",".bat")
-    $pattern = '(?i)(1018E70|6BC150|006C3A90|6C3A90|0033C240|33C240|13B9D20|13C8540|setTransform|RenderViewDesc|WorldViewDesc|setupViews|stereoSeparation|stereoConvergence|LinearTransform|\btransform\b|0x1100|0x480|\+0x030|\+0x4B0|root\s*\+\s*0x40|root\s*\+\s*0x4C0)'
+    $pattern = '(?i)(1018E70|6BC150|006C3A90|6C3A90|0033C240|33C240|13B9D20|13C8540|setTransform|getActiveCameraTransform|buildRenderViewParams|createUpdateJob|createViewStates|setView|RenderViewDesc|WorldViewDesc|setupViews|stereoSeparation|stereoConvergence|firstPersonTransform|LinearTransform|m_transform|\btransform\b|0x1100|0x480|\+0x030|\+0x4B0|root\s*\+\s*0x40|root\s*\+\s*0x4C0)'
     $matchRows = New-Object System.Collections.Generic.List[string]
     $contextDir = Join-Path $ResultDir "CONTEXTS"
     $matchedDir = Join-Path $ResultDir "MATCHED_FILES"
@@ -196,12 +307,13 @@ try {
     $matchedFiles = 0
     $totalMatches = 0
 
-    foreach ($f in $allFiles) {
+    $orderedFiles = @($allFiles | Sort-Object @{Expression={ if ($_.Rel -match '(?i)(STATIC_RENDERER_PROOF|RENDERVIEW_VERIFIED_LAYOUT)') { 0 } else { 1 } }}, Length)
+    foreach ($f in $orderedFiles) {
         if ($textExt -notcontains $f.Ext) { continue }
         if ($f.Length -gt 67108864) { continue }
         $scanned++
         try {
-            $hits = @(Select-String -LiteralPath $f.FullName -Pattern $pattern -AllMatches -Context 3,3 -ErrorAction Stop)
+            $hits = @(Select-String -LiteralPath $f.FullName -Pattern $pattern -AllMatches -Context 4,4 -ErrorAction Stop)
         } catch {
             continue
         }
@@ -209,7 +321,7 @@ try {
         $matchedFiles++
         $contextPath = Join-Path $contextDir ((SafeName ($f.Origin + "__" + $f.Rel)) + ".context.txt")
         $ctx = New-Object System.Collections.Generic.List[string]
-        foreach ($h in ($hits | Select-Object -First 400)) {
+        foreach ($h in ($hits | Select-Object -First 500)) {
             $totalMatches++
             $flat = ($h.Line -replace "`t"," " -replace "`r|`n"," ").Trim()
             $matchRows.Add(('{0}`t{1}`t{2}`t{3}' -f $f.Origin,$f.Rel,$h.LineNumber,$flat))
@@ -226,10 +338,10 @@ try {
     }
     Set-Content -LiteralPath (Join-Path $ResultDir "MATCHES.tsv") -Value (@("origin`tpath`tline`ttext") + @($matchRows)) -Encoding UTF8
 
-    $binaryExt = @(".exe",".dll",".pdb",".bin",".gzf",".gpr",".rep",".dat")
+    $binaryExt = @(".exe",".dll",".pdb",".bin",".gzf",".gpr",".rep",".dat",".gbf")
     $binaryRows = New-Object System.Collections.Generic.List[string]
     $binCandidates = @($allFiles | Where-Object {
-        ($binaryExt -contains $_.Ext) -and ($_.Length -le 268435456) -and ($_.Rel -match '(?i)(bf3|vu|retail|client|server|render|image|ghidra|frostbite)')
+        ($binaryExt -contains $_.Ext) -and ($_.Length -le 268435456) -and ($_.Rel -match '(?i)(bf3|vu|retail|client|server|render|image|ghidra|frostbite|BF3VR_beta)')
     } | Sort-Object Length -Descending | Select-Object -First 32)
     foreach ($b in $binCandidates) {
         try { $sha = (Get-FileHash -LiteralPath $b.FullName -Algorithm SHA256).Hash } catch { $sha = "HASH_FAILED" }
@@ -240,9 +352,11 @@ try {
     $critical = @{
         "setupViews_or_1018E70"='(?i)(setupViews|1018E70)'
         "setTransform_or_33C240"='(?i)(setTransform|33C240)'
+        "upstream_camera_producer"='(?i)(getActiveCameraTransform|buildRenderViewParams)'
         "updateMatrices_or_6C3A90"='(?i)(updateMatrices|6C3A90)'
-        "RenderViewDesc_transform"='(?i)(RenderViewDesc|LinearTransform|\btransform\b)'
+        "RenderViewDesc_transform"='(?i)(RenderViewDesc|LinearTransform|m_transform|\btransform\b)'
         "root_ingest"='(?i)(13B9D20|13C8540|root\s*\+\s*0x40|root\s*\+\s*0x4C0)'
+        "viewstate_compiler"='(?i)(createViewStates|setView)'
         "legacy_SC"='(?i)(stereoSeparation|stereoConvergence|6BC150)'
     }
     $countRows = New-Object System.Collections.Generic.List[string]
@@ -253,31 +367,34 @@ try {
     }
     Set-Content -LiteralPath (Join-Path $ResultDir "CRITICAL_COUNTS.tsv") -Value (@("group`tmatch_rows") + @($countRows)) -Encoding UTF8
 
+    $archiveSummary = if ($chosen) { "ARCHIVE=$($chosen.Path)`nARCHIVE_BYTES=$($chosen.Length)`nARCHIVE_SHA256=$($chosen.Sha)" } else { "ARCHIVE=NOT_USED_RUN_FIRST" }
     $summary = @"
 # BF3VR R1 physical eye-origin recovery
 
 AUTOMATIC_SEMANTIC_VERDICT=WITHHELD
 RECOVERY_STATUS=COMPLETE
+SOURCE_MODE=$sourceMode
+SOURCE_ROOT=$sourceRoot
+$archiveSummary
 
-PRIMARY_FACT=Recover exact retail/VU physical LEFT/RIGHT eye-origin transform writer/caller from already-executed 033428 evidence.
+PRIMARY_FACT=Recover exact retail/VU physical LEFT/RIGHT eye-origin transform writer/caller from already-executed Bloodhound evidence.
 
-ARCHIVE=$ArchivePath
-ARCHIVE_BYTES=$($chosen.Length)
-ARCHIVE_SHA256=$($chosen.Sha)
-EXPECTED_BYTES=$ExpectedBytes
+PRIORITY_PROOF_FILES=$($priorityRows.Count)
 TEXT_FILES_SCANNED=$scanned
 MATCHED_FILES=$matchedFiles
 MATCH_ROWS=$totalMatches
 NESTED_ARCHIVES_EXPANDED=$expandedNested
 
 Interpretation law:
+- RUN-first is provenance optimization, not a stronger evidence grade by itself;
 - keyword/address presence is provenance, not semantic proof;
 - beta/PDB RVA transfer is forbidden;
-- PASS requires direct code/xref evidence for the physical transform writer/caller, or equally direct proof of identical center transform plus a later actuator;
+- PASS requires direct retail/VU code/xref evidence for the physical transform writer/caller, or equally direct proof of identical center transform plus a later actuator;
 - legacy +/-stereoSeparation and convergence projection writes alone do NOT close physical eye-origin ownership;
+- GHIDRA_PROJECT_beta remains topology/candidate evidence unless independently tied back to exact retail/VU instruction provenance;
 - no BF3/VU process was launched and no target state was modified.
 
-Read first: CRITICAL_COUNTS.tsv, MATCHES.tsv, CONTEXTS/, BINARY_CANDIDATES.tsv.
+Read first: PRIORITY_PROOFS/, PRIORITY_FILES.tsv, CRITICAL_COUNTS.tsv, MATCHES.tsv, CONTEXTS/, BINARY_CANDIDATES.tsv.
 "@
     Set-Content -LiteralPath (Join-Path $ResultDir "SUMMARY_FIRST.md") -Value $summary -Encoding UTF8
     Log "Recovery complete. Semantic verdict intentionally withheld."
