@@ -5,6 +5,7 @@ param(
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = "Stop"
+$ExitCode = 0
 
 $TargetName = "BF3VR_BLOODHOUND_FULL_AUTOPSY_TURBO_RESULT_20260818_033428.zip"
 $ExpectedBytes = 102119286
@@ -43,14 +44,13 @@ function CandidateArchives {
             throw "Explicit archive path does not exist: $ArchivePath"
         }
         $hits.Add((Resolve-Path -LiteralPath $ArchivePath).Path)
-        return $hits
+        return @($hits)
     }
 
     $known = @(
         (Join-Path $PWD $TargetName),
         (Join-Path $PSScriptRoot $TargetName),
         "D:\Games\BF\BF3VR_BLOODHOUND_LAB_v1.0\RESULTS\$TargetName",
-        "D:\Games\BF\BF3\BF3VR_BLOODHOUND_LAB_v1.0\RESULTS\$TargetName",
         "D:\Games\BF\BF3\BF3VR_BLOODHOUND_LAB_v1.0\RESULTS\$TargetName",
         (Join-Path $env:USERPROFILE "Downloads\$TargetName"),
         (Join-Path $env:USERPROFILE "Desktop\$TargetName")
@@ -59,6 +59,9 @@ function CandidateArchives {
         if ($p -and (Test-Path -LiteralPath $p -PathType Leaf)) {
             $hits.Add((Resolve-Path -LiteralPath $p).Path)
         }
+    }
+    if ($hits.Count -gt 0) {
+        return @($hits | Select-Object -Unique)
     }
 
     $roots = @("D:\Games\BF", (Join-Path $env:USERPROFILE "Downloads"), (Join-Path $env:USERPROFILE "Desktop"))
@@ -106,7 +109,7 @@ try {
             $valid.Add([pscustomobject]@{ Path=$fi.FullName; Length=$fi.Length; Sha=$sha })
         }
     }
-    Set-Content -LiteralPath (Join-Path $ResultDir "ARCHIVE_CANDIDATES.tsv") -Value (@("bytes`tsha256`tpath") + $candidateRows) -Encoding UTF8
+    Set-Content -LiteralPath (Join-Path $ResultDir "ARCHIVE_CANDIDATES.tsv") -Value (@("bytes`tsha256`tpath") + @($candidateRows)) -Encoding UTF8
 
     if ($valid.Count -eq 0) { throw "Archive candidate(s) found, but none match exact filename + expected byte size $ExpectedBytes." }
     $distinctHashes = @($valid | Select-Object -ExpandProperty Sha -Unique)
@@ -140,7 +143,7 @@ try {
         }
     }
     if ($sidecarOut.Count -gt 0) {
-        Set-Content -LiteralPath (Join-Path $ResultDir "SHA_SIDECAR_FOUND.txt") -Value $sidecarOut -Encoding UTF8
+        Set-Content -LiteralPath (Join-Path $ResultDir "SHA_SIDECAR_FOUND.txt") -Value @($sidecarOut) -Encoding UTF8
     }
 
     Log "Expanding primary archive..."
@@ -166,7 +169,7 @@ try {
         }
         $nestedRows.Add(('{0}`t{1}`t{2}`t{3}' -f $z.Length,$sha,$action,$rel))
     }
-    Set-Content -LiteralPath (Join-Path $ResultDir "NESTED_ARCHIVES.tsv") -Value (@("bytes`tsha256`taction`tpath") + $nestedRows) -Encoding UTF8
+    Set-Content -LiteralPath (Join-Path $ResultDir "NESTED_ARCHIVES.tsv") -Value (@("bytes`tsha256`taction`tpath") + @($nestedRows)) -Encoding UTF8
 
     $scanRoots = @($ExtractRoot)
     if ($expandedNested -gt 0) { $scanRoots += $NestedRoot }
@@ -181,7 +184,7 @@ try {
             $allFiles.Add([pscustomobject]@{ FullName=$_.FullName; Rel=$rel; Origin=$origin; Length=$_.Length; Ext=$_.Extension.ToLowerInvariant() })
         }
     }
-    Set-Content -LiteralPath (Join-Path $ResultDir "FILE_INDEX.tsv") -Value (@("bytes`text`torigin`tpath") + $indexRows) -Encoding UTF8
+    Set-Content -LiteralPath (Join-Path $ResultDir "FILE_INDEX.tsv") -Value (@("bytes`textension`torigin`tpath") + @($indexRows)) -Encoding UTF8
 
     $textExt = @(".txt",".log",".tsv",".csv",".json",".md",".asm",".s",".lst",".map",".xml",".yaml",".yml",".ini",".cfg",".c",".cc",".cpp",".h",".hpp",".py",".ps1",".bat")
     $pattern = '(?i)(1018E70|6BC150|006C3A90|6C3A90|0033C240|33C240|13B9D20|13C8540|setTransform|RenderViewDesc|WorldViewDesc|setupViews|stereoSeparation|stereoConvergence|LinearTransform|\btransform\b|0x1100|0x480|\+0x030|\+0x4B0|root\s*\+\s*0x40|root\s*\+\s*0x4C0)'
@@ -216,12 +219,12 @@ try {
             foreach ($x in $h.Context.PostContext) { $ctx.Add($x) }
             $ctx.Add("")
         }
-        Set-Content -LiteralPath $contextPath -Value $ctx -Encoding UTF8
+        Set-Content -LiteralPath $contextPath -Value @($ctx) -Encoding UTF8
         if ($f.Length -le 2097152) {
             Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $matchedDir (SafeName ($f.Origin + "__" + $f.Rel))) -Force
         }
     }
-    Set-Content -LiteralPath (Join-Path $ResultDir "MATCHES.tsv") -Value (@("origin`tpath`tline`ttext") + $matchRows) -Encoding UTF8
+    Set-Content -LiteralPath (Join-Path $ResultDir "MATCHES.tsv") -Value (@("origin`tpath`tline`ttext") + @($matchRows)) -Encoding UTF8
 
     $binaryExt = @(".exe",".dll",".pdb",".bin",".gzf",".gpr",".rep",".dat")
     $binaryRows = New-Object System.Collections.Generic.List[string]
@@ -232,7 +235,7 @@ try {
         try { $sha = (Get-FileHash -LiteralPath $b.FullName -Algorithm SHA256).Hash } catch { $sha = "HASH_FAILED" }
         $binaryRows.Add(('{0}`t{1}`t{2}`t{3}' -f $b.Length,$sha,$b.Origin,$b.Rel))
     }
-    Set-Content -LiteralPath (Join-Path $ResultDir "BINARY_CANDIDATES.tsv") -Value (@("bytes`tsha256`torigin`tpath") + $binaryRows) -Encoding UTF8
+    Set-Content -LiteralPath (Join-Path $ResultDir "BINARY_CANDIDATES.tsv") -Value (@("bytes`tsha256`torigin`tpath") + @($binaryRows)) -Encoding UTF8
 
     $critical = @{
         "setupViews_or_1018E70"='(?i)(setupViews|1018E70)'
@@ -248,7 +251,7 @@ try {
         foreach ($row in $matchRows) { if ($row -match $critical[$key]) { $count++ } }
         $countRows.Add(('{0}`t{1}' -f $key,$count))
     }
-    Set-Content -LiteralPath (Join-Path $ResultDir "CRITICAL_COUNTS.tsv") -Value (@("group`tmatch_rows") + $countRows) -Encoding UTF8
+    Set-Content -LiteralPath (Join-Path $ResultDir "CRITICAL_COUNTS.tsv") -Value (@("group`tmatch_rows") + @($countRows)) -Encoding UTF8
 
     $summary = @"
 # BF3VR R1 physical eye-origin recovery
@@ -280,6 +283,7 @@ Read first: CRITICAL_COUNTS.tsv, MATCHES.tsv, CONTEXTS/, BINARY_CANDIDATES.tsv.
     Log "Recovery complete. Semantic verdict intentionally withheld."
 }
 catch {
+    $ExitCode = 2
     WriteFailure $_.Exception.Message
 }
 finally {
@@ -289,7 +293,10 @@ finally {
         Compress-Archive -Path (Join-Path $ResultDir "*") -DestinationPath $zipPath -CompressionLevel Optimal -Force
         Write-Host "RESULT_ZIP=$zipPath"
     } catch {
+        $ExitCode = 3
         Write-Host "RESULT_ZIP_FAILED=$($_.Exception.Message)"
     }
     try { if (Test-Path -LiteralPath $TempRoot) { Remove-Item -LiteralPath $TempRoot -Recurse -Force } } catch {}
 }
+
+exit $ExitCode
