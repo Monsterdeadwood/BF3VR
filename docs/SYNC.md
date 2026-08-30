@@ -1,8 +1,8 @@
 # BF3VR — STATE SYNC
 
-Snapshot reconciled: **2026-08-30 — R1 narrowed to physical eye-origin seam.**
+Snapshot reconciled: **2026-08-30 — R1 narrowed to Two-Key eye-camera bridge.**
 
-Canonical project line: **R1 native-engine stereo / OpenXR optics graft.**
+Canonical project line: **R1 native-engine stereo / physical OpenXR eye graft.**
 
 Primary convergence notes:
 - `research/HDR_R1_RECONCILIATION_20260829.md`
@@ -10,7 +10,7 @@ Primary convergence notes:
 
 ## PROJECT STATUS
 
-**ACTIVE — COLD physical eye-origin ownership closure.**
+**ACTIVE — COLD Two-Key eye-epoch -> camera-packet ownership closure.**
 
 No new intrusive LIVE is authorized.
 
@@ -21,7 +21,8 @@ No new intrusive LIVE is authorized.
 PROVEN:
 - Frostbite executes application-side native LEFT and RIGHT epochs inside one Present when both native stereo gates are open;
 - stable major order is LEFT -> RIGHT;
-- this is Frostbite/application fan-out, not proof of NVIDIA hidden driver-generated second-eye rendering.
+- explicit native eye selection reaches `NvAPI_Stereo_SetActiveEye` for both eyes;
+- this is Frostbite/application fan-out, not proof that the legacy optics already provide Quest-correct physical binocular geometry.
 
 Do not reopen the scheduler unless this exact baseline is independently falsified.
 
@@ -35,27 +36,41 @@ PROVEN:
 - persistent `TextureLeft` / `TextureRight` objects are not required;
 - ordinary adjacent-Present camera motion does not explain the same-Present L/R difference.
 
-## LEGACY NATIVE OPTICS — NARROWLY CLOSED
+## LEGACY OPTICS DO NOT PROVIDE FULL PHYSICAL GEOMETRY — FALSIFIED
 
-Executed rigid-shift evidence:
+Executed evidence:
 - `BF3VR_NATIVE_EYE_OUTPUT_CAPTURE_RESULT_20260827_220350.zip`;
 - `BF3VR_NATIVE_EYE_OUTPUT_CAPTURE_RESULT_20260828_012009.zip`.
 
-The 012009 run produced five normal/G-buffer same-Present L/R pairs with horizontal translation 40.25–40.91 px, mean about 40.58 px, sigma about 0.21 px. The runtime legacy settings predict `2560 * 0.032 * 0.50 = 40.96 px`.
+The 012009 normal/G-buffer run produced five same-Present L/R pairs with horizontal translations 40.25–40.91 px, mean about 40.58 px, sigma about 0.21 px. Legacy runtime settings predict:
 
-P7798 likewise measured approximately 39–41 px across very different scene depths with low residual after one global translation.
+```text
+2560 * 0.032 * 0.50 = 40.96 px
+```
 
-Accepted classification:
+P7798 measured approximately 39–41 px across substantially different scene depths. After removing one global horizontal translation, most world-feature residuals are sub-pixel.
+
+A physical eye-origin baseline should contribute approximately depth-dependent disparity:
+
+```text
+d_physical(Z) ~ f * IPD / Z
+```
+
+The recovered world output instead behaves approximately as:
+
+```text
+d_native(Z) ~ constant ~40.5 px
+```
+
+Therefore:
 
 ```text
 NATIVE PER-EYE RASTER/PROJECTION DIVERGENCE = PROVEN
-LEGACY S/C OPTICS QUEST-CORRECT 1/Z         = NOT_ACCEPTED
-PHYSICAL EYE-ORIGIN OWNERSHIP               = UNKNOWN
+TWOKEY + LEGACY S/C FULL PHYSICAL 1/Z       = FALSIFIED
+EFFECTIVE QUEST PHYSICAL EYE BASELINE       = MISSING FROM PROVEN OUTPUT
 ```
 
-This is already visible at a normal/G-buffer stage, so the nearly rigid offset is not merely a late compositor shift.
-
-The strongest working model is that legacy effective raster divergence is projection-dominated. This is not byte-level proof that LEFT and RIGHT `RenderViewDesc.transform` values are identical; that exact ownership question remains open.
+This is functional/raster evidence. It is **not** byte-level proof that LEFT and RIGHT `RenderViewDesc.transform` are identical. A small, cancelled, overwritten or otherwise ineffective native transform-side difference remains possible.
 
 ## RETAIL NATIVE VIEW CONSTRUCTION — STRONG COLD CLOSURE
 
@@ -64,7 +79,7 @@ Preserved exact-retail/VU Bloodhound result:
 
 Strong target structural evidence:
 - setupViews-like native fan-out constructs two approximately 0x1100-byte `WorldViewDesc` records;
-- each contains a RenderView-like record;
+- each contains current/previous RenderView-like state;
 - opposite `stereoSeparation` values and shared convergence are written for the native eyes;
 - a small projection-builder-like function consumes this legacy S/C state.
 
@@ -74,143 +89,220 @@ Independent target structural anchor:
 - retail root analysis calls `0x006C3A90` on its RenderView-like object before consuming canonical projection/view-at-origin/view-projection matrix regions;
 - public BF3 reverse-SDK independently maps `0x006C3A90` to `RenderView::updateMatrices`.
 
-Preserved exact-retail/VU root-ingest analysis further localizes semantic current/previous storage:
+Preserved exact-retail/VU current/previous storage:
 
 ```text
 WorldViewDesc source, size 0x1100
     +0x030  current RenderView      (0x480)
     +0x4B0  previous RenderView     (0x480)
-    +0x930  secondary/streaming RenderView candidate
+    +0x930  secondary/streaming candidate
 
-copy exact 0x1100 -> WorldRenderer root +0x10
+copy 0x1100 -> WorldRenderer root +0x10
 
 Root:
     +0x040  current RenderView
     +0x4C0  previous RenderView
 ```
 
-The root-ingest path separately copies both current and previous `0x480` RenderView blocks. This is strong target structural evidence that temporal semantic view state exists before downstream shader-state compilation.
+## PHYSICAL EYE MUTATION — EXISTING ANCESTOR SOURCE
 
-Therefore the broad question "does native fan-out own distinct per-eye RenderView/projection state before downstream rendering?" is closed strongly enough for R1.
+Preserved source lineage in `BF3VR_MASTER_HANDOFF_FULL_20260816.md` contains an already-written `V15ApplyEyePatch` family for the proven 0x160 camera packet.
 
-## PHYSICAL EYE ORIGIN — FIRST UNKNOWN EDGE
-
-Open Beta PDB exposes semantic candidate:
+Packet semantic bundle:
 
 ```text
-fb::RenderView::setTransform(LinearTransform const&)
-beta RVA 0x0033C240
-length 228
++0x30  View
++0x70  Projection
++0xB0  ViewProjection
++0xF0  sky ViewProjection
++0x140 cameraPos
 ```
 
-But current preserved corpus does **not** provide a direct `setupViews -> RenderView::setTransform` xref/caller, and the beta RVA must not be transferred to retail/VU.
-
-Therefore do not claim either:
-- native BF3 already translates LEFT/RIGHT eye origins physically; or
-- native BF3 definitely leaves both RenderView transforms identical.
-
-Both remain unproven until the exact retail/VU writer/caller is closed.
-
-## OWNERSHIP LAW
+Physical eye translation is already implemented as:
 
 ```text
-CENTER_CAMERA = BODY * HMD_CENTER
+eyeShift = 0.5 * ipdM * stereoScale * eyeSign
+cameraEye = cameraCenter + headOrientedLeft * eyeShift
 ```
 
-HMD center pose is applied exactly once.
+with dependent recomputation of View translation, cameraPos, VP, skyVP and in later lineage analytic InvVP.
 
-There must also be **ONE AND ONLY ONE OWNER OF PHYSICAL EYE BASELINE**.
+The v1.23 architecture explicitly treats CameraEntity as already containing center HMD 6DoF and applies only eye translation plus eye projection. HMD rotation must not be applied a second time.
 
-Allowed final forms are either:
-1. native physical eye translation is measured and replaced/calibrated by XR eye poses; or
-2. native physical translation is absent/neutralized and XR eye poses own `+/-IPD/2` completely.
+Therefore the physical-IPD mathematics and packet mutation bundle are not the current unknown.
 
-Never add XR eye translation blindly on top of unknown native physical translation.
+## OLD AER OWNERSHIP BUG — CLOSED BY SOURCE
+
+The old lineage latched:
+
+```text
+g_v15FrameEye = g_v15RenderEye
+```
+
+once per Present/frame.
+
+That is compatible with adjacent-frame AER but incompatible with Two-Key same-Present epochs:
+
+```text
+Present N: LEFT ... RIGHT ...
+```
+
+Required ownership law:
+
+```text
+CENTER_POSE   = latched once per Present / XR pair generation
+EYE_ID        = changes per native eye epoch
+HMD_CENTER    = applied once
+PHYSICAL_IPD  = per eye
+PROJECTION    = per eye
+
+POSE_LATCH != EYE_LATCH
+```
+
+## TWO-KEY ACTIVE-EYE CONTROL — PROVEN, CAMERA BRIDGE UNKNOWN
+
+The preserved NVAPI handle-emulator source records:
+
+```text
+RIGHT = 1
+LEFT  = 2
+MONO  = 3
+```
+
+and on fake-handle `NvAPI_Stereo_SetActiveEye` writes the current selection to:
+
+```text
+gFakeStereo.activeEye
+```
+
+Repeated LEFT and RIGHT selections are proven by the scheduler result.
+
+The known physical-eye camera packet path is:
+
+```text
+Map return   ~ vu.exe+0x2A2143
+Unmap return ~ vu.exe+0x2A2240
+slot         = 2
+bytes        = 0x160
+```
+
+Historical v1.14 observation counted `targetWrites = 44959`, so this is frequent render-pass machinery.
+
+What is **not** yet proven is exact ordering/ownership:
+
+```text
+SetActiveEye LEFT
+    -> accepted full-res 0x160 camera write @ +0x2A2240
+    -> LEFT native major draws
+
+SetActiveEye RIGHT
+    -> accepted full-res 0x160 camera write @ +0x2A2240
+    -> RIGHT native major draws
+```
+
+Do not assume `gFakeStereo.activeEye` is valid for a given camera write until this bridge is closed.
 
 ## CURRENT R1 ARCHITECTURE
 
 ```text
-ONE XrView pair / tracking generation
+ONE XrView pair / center pose generation
             |
             v
 CameraEntity center = BODY * HMD_CENTER
             |
             v
-GameRenderViewParams
+native Two-Key scheduler
             |
-        native setupViews
-          /          \
-         v            v
- WorldViewDesc L   WorldViewDesc R
- current + prev    current + prev
- RenderView        RenderView
- legacy S/C        legacy S/C
-         \            /
-          v          v
-       PHYSICAL EYE-ORIGIN OWNER   <-- CURRENT FIRST UNKNOWN
+      SetActiveEye L/R
             |
-   exact XR asymmetric projection
+            v
+   EYE -> CAMERA BRIDGE        <-- CURRENT FIRST UNKNOWN
             |
- RenderView::updateMatrices-like
+accepted full-res 0x160 camera packet
             |
-      createViewStates
+IPD-only eye-origin mutation
+(View + cameraPos + VP + skyVP + InvVP closure)
             |
- current/previous shader view state
+legacy projection kept unchanged for first causal geometry test
             |
- deferred / lighting / effects
-            |
- proven FP16 HDR LEFT / RIGHT
+proven native deferred / HDR L/R
             |
           OpenXR
 ```
 
 ## CURRENT GATE
 
-**COLD close exact retail/VU physical eye-origin actuator after native eye fan-out and before dependent matrix/view-state derivation**
+**COLD close SetActiveEye LEFT/RIGHT to accepted 0x160 camera packet ordering inside native major eye epochs before any IPD mutation**
 
-`CLAIM_ID = BF3-R1-PHYSICAL-EYE-ORIGIN-SEAM`
+`CLAIM_ID = BF3-R1-TWOKEY-EYE-CAMERA-BRIDGE`
 
-Only remaining first-order COLD questions:
-1. exact retail/VU physical eye-origin transform writer/actuator and its caller;
-2. whether native LEFT/RIGHT transforms themselves differ, or current proven divergence is projection-only;
-3. exact OpenXR asymmetric-frustum graft point: semantic field such as `viewportOffset` versus projection-product replacement before dependent matrix derivation;
-4. exact propagation from the now-localized per-eye current/previous RenderView blocks into `ViewState` so current XR optics and history never use different optical systems.
+First-order COLD question:
+
+> Does each native `NvAPI_Stereo_SetActiveEye` LEFT/RIGHT transition dominate one or more accepted full-resolution `0x160` camera writes at `vu.exe+0x2A2240` before the corresponding native major draw epoch, without cross-eye contamination?
+
+Secondary COLD harvest, useful but no longer the primary gate:
+- recover exact retail/VU native transform writer/caller for neutralization/double-IPD provenance;
+- close final current/previous `ViewState` propagation before production integration;
+- locate final exact OpenXR asymmetric-projection graft after physical geometry is causally proven.
+
+## FIRST CAUSAL GEOMETRY TEST — DEFINED, NOT AUTHORIZED YET
+
+Once the eye-camera bridge is closed, the first causal mutation must change **one physical variable only**:
+
+```text
++/- IPD/2 VIEW ORIGIN
+```
+
+Use current native eye state. Preserve:
+- native scheduler;
+- legacy native projection for this first test;
+- CameraEntity HMD center;
+- weapon/aim;
+- OpenXR transport;
+- full-resolution/shadow-safe gate.
+
+Dependent writes are mathematical closure of the one camera-origin mutation, not extra hypotheses:
+
+```text
+View
+cameraPos
+ViewProjection
+sky ViewProjection
+inverse ViewProjection when consumed
+```
+
+PASS signature:
+
+```text
+near-world disparity materially > far-world disparity
+```
+
+and the observed model should gain a physical term approximately:
+
+```text
+d(Z) = C_legacy + f * B / Z
+```
+
+FAIL:
+- disparity remains effectively rigid;
+- accepted camera packets never observe opposite native eye states;
+- eye sign/epoch ownership is inconsistent;
+- Two-Key/HDR baseline regresses.
+
+Only after causal physical geometry is proven should legacy S/C optical offset be neutralized/replaced and exact OpenXR asymmetric FOV become the production projection owner.
 
 ## TEMPORAL RULE
 
-Public/reverse layout supports:
+A future production XR graft must preserve current/previous same-eye optics coherently:
 
 ```text
-GameRenderViewParams
-+0x000 current view
-+0x480 previous view
-+0x900 secondary streaming view
+CURRENT_LEFT  <- current LEFT semantics
+CURRENT_RIGHT <- current RIGHT semantics
+PREV_LEFT     <- previous LEFT semantics
+PREV_RIGHT    <- previous RIGHT semantics
 ```
 
-Preserved exact-retail/VU structural evidence now carries that model through native eye construction/root ingest:
-
-```text
-WorldViewDesc eye record
-+0x030 current RenderView
-+0x4B0 previous RenderView
-
-WorldRenderer root
-+0x040 current RenderView
-+0x4C0 previous RenderView
-```
-
-Therefore a future XR optics graft must be temporally paired:
-
-```text
-CURRENT_LEFT  <- current LEFT XrView semantics
-CURRENT_RIGHT <- current RIGHT XrView semantics
-PREV_LEFT     <- previous LEFT XrView semantics
-PREV_RIGHT    <- previous RIGHT XrView semantics
-```
-
-Do not mutate only current-eye optics and leave previous RenderView in legacy center/S-C space.
-
-PDB also exposes `WorldRenderer::createViewStates(...)` and `ShaderRenderContext::setView(...)` view-state compilation boundaries. Exact meaning of the three RenderView arguments to `ShaderRenderContext::setView` remains UNKNOWN. Do not guess their roles or patch downstream constant buffers independently.
+Do not mutate current-eye optics while leaving previous-same-eye state in a different optical system.
 
 ## FALSIFIED / CLOSED
 
@@ -218,15 +310,15 @@ Keep closed:
 - adjacent-frame AER as final stereo;
 - center-depth reprojection as final normal VR renderer;
 - `+0x2A3020` as full RenderView re-entry owner;
-- searching for persistent separate L/R textures as a requirement;
+- persistent separate L/R textures as a requirement;
 - generic RTV ranking as the eye-source problem;
-- NVIDIA driver auto-stereo as explanation of Two-Key application-side work;
-- broad downstream matrix/CB surgery before semantic view ownership;
-- legacy S/C projection divergence as sufficient proof of Quest physical IPD;
-- older shorthand claiming depth-dependent binocular geometry was already proven without the required depth-binned/causal evidence.
+- NVIDIA hidden driver auto-stereo as explanation of Two-Key application-side work;
+- Two-Key scheduler plus legacy S/C as sufficient proof of full physical binocular geometry;
+- broad downstream CB/matrix surgery before eye ownership;
+- old frame-level eye latch for a same-Present native scheduler.
 
 ## LIVE LAW
 
-No LIVE now. The current first missing edge remains COLD.
+No LIVE now. The eye-camera ordering bridge remains COLD.
 
-Only after exact physical eye-origin ownership and required dependent-state closure are cold-proven may one causal LIVE be considered. That future LIVE must mutate one thing only: physical per-eye eye-origin ownership at the exact native semantic seam, while preserving scheduler, HMD center ownership, HDR eye checkpoint, weapon/aim and OpenXR transport ancestry.
+Recovery of the exact native transform writer remains valuable secondary evidence but is no longer a prerequisite to recognizing that the executed native output lacks the required physical 1/Z term.
