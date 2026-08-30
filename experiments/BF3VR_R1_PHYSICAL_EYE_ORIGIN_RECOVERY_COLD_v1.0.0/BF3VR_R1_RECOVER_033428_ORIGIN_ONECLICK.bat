@@ -3,11 +3,11 @@ setlocal
 cd /d "%~dp0"
 
 echo ============================================================
-echo BF3VR R1 - 033428 PHYSICAL EYE ORIGIN RECOVERY - COLD ONLY
+echo BF3VR R1 - PHYSICAL EYE ORIGIN RECOVERY - COLD RUN-FIRST
 echo ============================================================
 echo.
 echo This does NOT launch BF3/VU, inject, build, patch, capture, or write game memory.
-echo It only reads the existing Bloodhound RESULT archive.
+echo It reads the preserved Bloodhound static RUN first, then the exact 033428 archive as fallback.
 echo.
 
 set "PS1=%~dp0BF3VR_R1_RECOVER_033428_ORIGIN.ps1"
