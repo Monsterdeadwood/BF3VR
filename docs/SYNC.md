@@ -55,6 +55,8 @@ PHYSICAL EYE-ORIGIN OWNERSHIP               = UNKNOWN
 
 This is already visible at a normal/G-buffer stage, so the nearly rigid offset is not merely a late compositor shift.
 
+The strongest working model is that legacy effective raster divergence is projection-dominated. This is not byte-level proof that LEFT and RIGHT `RenderViewDesc.transform` values are identical; that exact ownership question remains open.
+
 ## RETAIL NATIVE VIEW CONSTRUCTION — STRONG COLD CLOSURE
 
 Preserved exact-retail/VU Bloodhound result:
@@ -71,6 +73,23 @@ Exact Open Beta PDB symbol transfer is **not** claimed.
 Independent target structural anchor:
 - retail root analysis calls `0x006C3A90` on its RenderView-like object before consuming canonical projection/view-at-origin/view-projection matrix regions;
 - public BF3 reverse-SDK independently maps `0x006C3A90` to `RenderView::updateMatrices`.
+
+Preserved exact-retail/VU root-ingest analysis further localizes semantic current/previous storage:
+
+```text
+WorldViewDesc source, size 0x1100
+    +0x030  current RenderView      (0x480)
+    +0x4B0  previous RenderView     (0x480)
+    +0x930  secondary/streaming RenderView candidate
+
+copy exact 0x1100 -> WorldRenderer root +0x10
+
+Root:
+    +0x040  current RenderView
+    +0x4C0  previous RenderView
+```
+
+The root-ingest path separately copies both current and previous `0x480` RenderView blocks. This is strong target structural evidence that temporal semantic view state exists before downstream shader-state compilation.
 
 Therefore the broad question "does native fan-out own distinct per-eye RenderView/projection state before downstream rendering?" is closed strongly enough for R1.
 
@@ -123,7 +142,8 @@ GameRenderViewParams
           /          \
          v            v
  WorldViewDesc L   WorldViewDesc R
- RenderView L      RenderView R
+ current + prev    current + prev
+ RenderView        RenderView
  legacy S/C        legacy S/C
          \            /
           v          v
@@ -154,11 +174,11 @@ Only remaining first-order COLD questions:
 1. exact retail/VU physical eye-origin transform writer/actuator and its caller;
 2. whether native LEFT/RIGHT transforms themselves differ, or current proven divergence is projection-only;
 3. exact OpenXR asymmetric-frustum graft point: semantic field such as `viewportOffset` versus projection-product replacement before dependent matrix derivation;
-4. current/previous temporal propagation into `ViewState` so current XR optics and history never use different optical systems.
+4. exact propagation from the now-localized per-eye current/previous RenderView blocks into `ViewState` so current XR optics and history never use different optical systems.
 
 ## TEMPORAL RULE
 
-Public/reverse layout strongly supports:
+Public/reverse layout supports:
 
 ```text
 GameRenderViewParams
@@ -167,9 +187,30 @@ GameRenderViewParams
 +0x900 secondary streaming view
 ```
 
-PDB also exposes `WorldRenderer::createViewStates(...)` and `ShaderRenderContext::setView(...)` view-state compilation boundaries.
+Preserved exact-retail/VU structural evidence now carries that model through native eye construction/root ingest:
 
-Exact meaning of the three RenderView arguments to `ShaderRenderContext::setView` remains UNKNOWN. Do not guess their roles or patch downstream constant buffers independently.
+```text
+WorldViewDesc eye record
++0x030 current RenderView
++0x4B0 previous RenderView
+
+WorldRenderer root
++0x040 current RenderView
++0x4C0 previous RenderView
+```
+
+Therefore a future XR optics graft must be temporally paired:
+
+```text
+CURRENT_LEFT  <- current LEFT XrView semantics
+CURRENT_RIGHT <- current RIGHT XrView semantics
+PREV_LEFT     <- previous LEFT XrView semantics
+PREV_RIGHT    <- previous RIGHT XrView semantics
+```
+
+Do not mutate only current-eye optics and leave previous RenderView in legacy center/S-C space.
+
+PDB also exposes `WorldRenderer::createViewStates(...)` and `ShaderRenderContext::setView(...)` view-state compilation boundaries. Exact meaning of the three RenderView arguments to `ShaderRenderContext::setView` remains UNKNOWN. Do not guess their roles or patch downstream constant buffers independently.
 
 ## FALSIFIED / CLOSED
 
@@ -181,7 +222,8 @@ Keep closed:
 - generic RTV ranking as the eye-source problem;
 - NVIDIA driver auto-stereo as explanation of Two-Key application-side work;
 - broad downstream matrix/CB surgery before semantic view ownership;
-- legacy S/C projection divergence as sufficient proof of Quest physical IPD.
+- legacy S/C projection divergence as sufficient proof of Quest physical IPD;
+- older shorthand claiming depth-dependent binocular geometry was already proven without the required depth-binned/causal evidence.
 
 ## LIVE LAW
 
