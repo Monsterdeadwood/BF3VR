@@ -1,13 +1,13 @@
 # BF3VR — NEXT
 
-Updated: **2026-08-30 — R1 Two-Key eye-camera bridge.**
+Updated: **2026-08-31 — R1 Two-Key consumed camera-CB lineage.**
 
 Canonical state: `docs/SYNC.md`.
 Current claim: `BF3-R1-TWOKEY-EYE-CAMERA-BRIDGE`.
 
 ## STATUS
 
-**ACTIVE — COLD. NO LIVE AUTHORIZED.**
+**ACTIVE — COLD. NO LIVE AUTHORIZED YET.**
 
 ## DO NOT REOPEN
 
@@ -25,61 +25,146 @@ Already sufficiently closed for current R1:
 
 Do not create another generic output probe, RTV selector, scheduler census, matrix-family census, AER variant or broad native-transform hunt.
 
-## SINGLE CURRENT COLD QUESTION
+## SINGLE CURRENT QUESTION
 
-**Does each `SetActiveEye` LEFT/RIGHT transition own an accepted full-resolution 0x160 camera write at `vu.exe+0x2A2240` inside the corresponding native eye epoch?**
+**Which concrete 0x160 camera-CB generation is actually consumed by LEFT vs RIGHT native Two-Key draws, and at which known camera/geometry layer does reproducible L/R divergence first appear?**
 
-Target ordering:
-
-```text
-SetActiveEye LEFT
-    -> accepted 0x160 camera packet @ +0x2A2240
-    -> LEFT major draws
-
-SetActiveEye RIGHT
-    -> accepted 0x160 camera packet @ +0x2A2240
-    -> RIGHT major draws
-```
-
-Required negative guard:
+The required causal chain is now:
 
 ```text
-no cross-eye packet ownership
-no stale frame-level eye latch
+SetActiveEye / eyeEpoch
+        ↓
+0x160 Map / Unmap @ +0x2A2240
+        ↓
+CAMERA_CB_GENERATION #G
+{ View, Projection, VP, PVrot, cameraPos, hash }
+        ↓
+VSSetConstantBuffers(slot=2)
+        ↓
+CURRENT VS SLOT2 = generation #G
+        ↓
+Draw / DrawIndexed / DrawInstanced
+{ DeviceContext*, ThreadId, Present, eyeEpoch, generation #G }
 ```
 
-## WHY THIS IS NOW THE FIRST EDGE
+The bridge closes only when the concrete generation **actually consumed by eye-owned draws** is identified. A nearby camera write is not sufficient.
 
-Executed native output already falsifies the idea that legacy Two-Key scheduling alone supplies full physical binocular geometry: world disparity remains nearly rigid instead of acquiring the required `1/Z` depth term.
+## WHY SIMPLE SETACTIVEEYE -> 0x160 ORDERING IS NOT ENOUGH
 
-The physical mutation itself is already available in preserved source lineage:
+Preserved v1.22 statistics:
 
 ```text
-eyeShift = 0.5 * ipdM * scale * eyeSign
-cameraEye = cameraCenter + headOrientedLeft * eyeShift
+patchedFrames = 14810
+patchedWrites = 179349
+~12.1 structurally valid 0x160 writes / frame
 ```
 
-Known 0x160 packet closure:
+Therefore:
 
 ```text
-+0x30  View
-+0x70  Projection
-+0xB0  ViewProjection
-+0xF0  sky ViewProjection
-+0x140 cameraPos
+0x160 write != one eye
+nearest write after SetActiveEye != causal eye camera packet
 ```
 
-The old implementation's real incompatibility with Two-Key is eye ownership: it latched `g_v15FrameEye` once per Present, while Two-Key changes native eye inside the Present.
+A PASS based only on chronological proximity would be vulnerable to prep/streaming/secondary camera traffic.
+
+## REUSE-ONLY CORRELATOR DESIGN
+
+No new D3D framework is needed.
+
+Existing v1.22 CB observer already has:
+
+```text
+MapHook
+UnmapHook
+VSSetConstantBuffersHook
+ObserverContextState::vsSlots[]
+0x160 structural classifier
+caller vu.exe+0x2A2240
+```
+
+Existing v0.3.7 / v0.3.7.1 native-eye lineage already has:
+
+```text
+SetActiveEye
+Present / native eye epoch
+Draw
+DrawIndexed
+DrawInstanced
+RT topology
+```
+
+Correct implementation rule:
+
+```text
+v0.3.7 native scheduler lineage
+        +
+read-only subset of v1.22 CB observer
+```
+
+No `V15ApplyEyePatch`, no projection change, no OpenXR injection, no staging/BMP capture.
+
+Preserved baseline also reported `ExecuteCommandList = 0` across the relevant high-draw phases. This is not a universal Frostbite guarantee, so every correlation row must still carry:
+
+```text
+DeviceContext*
+ThreadId
+Present
+CB generation
+eyeEpoch
+```
+
+## DIVERGENCE LADDER
+
+Primary harvest:
+
+```text
+                    LEFT      RIGHT
+0x160 packet          ?          ?
+VS slot2 used         ?          ?
+PS/VS InvVP +0x130    ?          ?
+CS InvVP +0           ?          ?
+normal G-buffer     DIFFER     DIFFER   [already closed]
+```
+
+Find the **first reproducible DIFFER**.
+
+Interpretation:
+
+### A — 0x160 already differs
+
+```text
+native eye -> 0x160 -> geometry
+```
+
+Then the known camera packet is the early optics actuator candidate and the old physical-IPD bundle becomes reusable after causal closure.
+
+### B — 0x160 same, later VS/InvVP differs
+
+Stereo divergence is introduced after the known camera packet. Do not patch 0x160 as production owner; localize the later RenderView/shader-state seam.
+
+### C — all known camera/InvVP families same, normal G-buffer differs
+
+A separate stereo-specific vertex constant/state is likely responsible. Stop camera surgery and chase only that state.
 
 ## COLD WORK NOW
 
 Try, in order:
-1. recover any existing same-run event ordering that contains both `EMU_ACTIVE_EYE` and accepted `+0x2A2240` camera writes;
-2. inspect preserved scheduler caller/callsite evidence around `NvAPI_Stereo_SetActiveEye` and the exact `Map/Unmap` camera packet path;
-3. inspect existing `CODE_MAP_2A2143.bin` / `CODE_UNMAP_2A2240.bin` provenance or already-generated disassembly/callgraph if available;
-4. use the existing read-only Bloodhound recovery lineage only as secondary harvest when it can contribute ordering/caller evidence.
+1. recover the exact `v0.3.7` `scheduler_oracle.cpp` parent source. `v0.3.7.1` changed wrapper identity checking only; scheduler source remained byte-identical;
+2. recover the smallest exact v1.22 source subset implementing Map/Unmap, `ObserverContextState::vsSlots[]`, VS slot binding and the 0x160 classifier;
+3. construct the correlator only by REUSE -> ADAPT of those two source lineages;
+4. run static/build selftests that assert mutation APIs and old `V15ApplyEyePatch` are absent;
+5. only after exact-source identity and no-mutation checks pass may a passive same-run correlation ticket be considered.
 
-Do not require byte-level proof that native LEFT/RIGHT `RenderViewDesc.transform` values are identical before closing this bridge. Exact native transform-writer recovery remains useful later for neutralization/double-IPD safety.
+Current GitHub does not contain the historical runtime source bodies; it contains canonical state/control-plane plus COLD recovery tooling. Do not reconstruct a large scheduler from prose when exact ancestor bytes can be recovered.
+
+## PASSIVE CORRELATION TICKET — DEFINED, NOT YET AUTHORIZED
+
+MISSING FACT: which concrete 0x160/VS-slot2 camera-CB generation is actually consumed by LEFT vs RIGHT native Two-Key draw epochs, and where the first reproducible L/R matrix divergence appears.
+WHY NOT COLD: preserved runs separately prove native SetActiveEye epochs and the 0x160 camera packet, but no same-run evidence binds a specific camera-CB generation to eye-owned draws; old AER matrices are not native Two-Key proof.
+PASS: same-Present LEFT/RIGHT draws map deterministically to concrete CB generations and reveal the first L/R divergence layer with magnitude/sign consistent with measured native stereo geometry.
+FAIL: CB generations cannot be causally attached to eye-owned draws, or all observed known camera/InvVP layers remain identical despite valid L/R geometry output.
+BASELINE MUST HOLD: v0.3.7 Two-Key native scheduling and current L/R geometry remain unchanged; no stereo settings, camera matrices, OpenXR state, GPU resources, staging resources, BMP capture or renderer state are mutated.
 
 ## OWNERSHIP INVARIANT
 
@@ -92,14 +177,48 @@ PHYSICAL_IPD per eye
 POSE_LATCH != EYE_LATCH
 ```
 
-## FUTURE CAUSAL LIVE, NOT YET
+## FIRST CAUSAL GEOMETRY MUTATION — AFTER CORRELATOR PASS ONLY
 
-Only after the eye-camera bridge is cold-closed may the first geometry mutation be considered.
+Only after the consumed-CB bridge is proven may the first geometry mutation change **one physical variable only**:
 
-MISSING FACT: whether applying only physical `+/-IPD/2` eye-origin translation at the accepted camera packet under the current native eye state converts the proven near-rigid world disparity into depth-dependent binocular disparity.
-WHY NOT COLD: the bridge/order must be closed cold first; only rendered output after the one-variable camera-origin mutation can causally prove acquisition of the physical `1/Z` disparity term.
-PASS: Two-Key/HDR baseline holds and near-world disparity becomes materially larger than far-world disparity with correct sign, approximately adding `f*B/Z` to the existing legacy fixed component.
-FAIL: disparity remains effectively rigid, accepted camera packets do not observe opposite native eye states, eye ownership/sign is inconsistent, or the frozen scheduler/HDR baseline regresses.
-BASELINE MUST HOLD: `BF3VR_TWO_KEY_NATIVE_STEREO_RESULT_20260818_022103.zip`, CameraEntity HMD center exactly once, complete FP16 HDR L/R checkpoint, native projection unchanged for this first test, no AER, no weapon/aim mutation, no unrelated OpenXR transport rewrite.
+```text
++/- IPD/2 VIEW ORIGIN
+```
 
-Until the ordering bridge is closed, do not execute this LIVE.
+Use the proven native eye-owned camera generation. Preserve:
+- native scheduler;
+- legacy native projection for this first test;
+- CameraEntity HMD center;
+- weapon/aim;
+- OpenXR transport;
+- full-resolution/shadow-safe gate.
+
+Dependent writes are mathematical closure of the one camera-origin mutation, not extra hypotheses:
+
+```text
+View
+cameraPos
+ViewProjection
+sky ViewProjection
+inverse ViewProjection when consumed
+```
+
+PASS signature:
+
+```text
+near-world disparity materially > far-world disparity
+```
+
+and the observed model should gain a physical term approximately:
+
+```text
+d(Z) = C_legacy + f * B / Z
+```
+
+FAIL:
+- disparity remains effectively rigid;
+- the proven consumed camera generations do not observe opposite native eye states;
+- eye sign/epoch ownership is inconsistent;
+- Two-Key/HDR baseline regresses.
+
+Only after causal physical geometry is proven should legacy S/C optical offset be neutralized/replaced and exact OpenXR asymmetric FOV become the production projection owner.
