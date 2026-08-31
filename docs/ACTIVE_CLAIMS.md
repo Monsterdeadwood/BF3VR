@@ -4,19 +4,15 @@ CONTROL_PLANE_ONLY. This file records concurrency/branch ownership only. It is n
 
 ## Active COLD lanes
 
-| ROLE | CLAIM_ID | BRANCH | BASE_MAIN_SHA | STATUS | PRIMARY FACT | SCOPE |
-|---|---|---|---|---|---|---|
-| R1 | `BF3-R1-TWOKEY-EYE-CAMERA-BRIDGE` | `cold/r1/consumed-camera-cb` | `a1a0ffc3e7fc52469404fbfcb37a6cb3c6d61a3d` | `DRIFT_RECONCILE_REQUIRED` | bind native LEFT/RIGHT eyeEpoch to the concrete 0x160 camera-CB generation actually consumed by draws and locate first reproducible L/R matrix divergence | COLD_ONLY |
-| R3 | UNASSIGNED | `cold/r3/render-graph` | `a1a0ffc3e7fc52469404fbfcb37a6cb3c6d61a3d` | `MAIN_DRIFT_ACK_REQUIRED` | reconstruct renderer ownership around the earliest native L/R optical divergence without promoting downstream 0x160 as the first split without proof | COLD_ONLY |
+| ROLE | CLAIM_ID | BRANCH | BASE_MAIN_SHA | COLD_HEAD | STATUS | PRIMARY FACT | SCOPE |
+|---|---|---|---|---|---|---|---|
+| R1 | `BF3-R1-TWOKEY-EYE-CAMERA-BRIDGE` | `cold/r1/consumed-camera-cb` | `a1a0ffc3e7fc52469404fbfcb37a6cb3c6d61a3d` | `a3e0777efdef95e45db3fdf9fd30b5651f7794f0` | `COLD_ACTIVE / DRIFT_RECONCILED` | bind native LEFT/RIGHT eyeEpoch to the concrete 0x160 camera-CB generation actually consumed by draws and locate first reproducible L/R matrix divergence | COLD_ONLY |
+| R3 | UNASSIGNED | `cold/r3/render-graph` | `a1a0ffc3e7fc52469404fbfcb37a6cb3c6d61a3d` | `44856d69188234ac4b11aff2390c6956affa43b6` | `COLD_ACTIVE / MAIN_DRIFT_ACK` | reconstruct renderer ownership around the earliest native L/R optical divergence without promoting downstream 0x160 as the first split without proof | COLD_ONLY |
 
-## Current drift classification
-Current accepted main after promotion #18 includes a claim-scoped correction to active-eye evidence provenance: `BF3-EV-TWOKEY-ACTIVE-EYE-CONTROL` now points at the executed Two-Key RESULT, while the 2026-08-15 handle-emulator run is explicit negative evidence.
+## Reconciled drift
+Promotion #18 corrected active-eye evidence provenance on accepted `main`. R1 reconciled that semantic drift in `docs/COLD/R1_MAIN_DRIFT_RECONCILE_20260831.md`; R3 acknowledged the shared-substrate evidence correction in `docs/COLD/R3_MAIN_DRIFT_ACK_20260831.md`.
 
-For R1 this touches the same active claim and MUST be reconciled before the COLD lane can authorize LIVE/promotion. Reconciliation means importing the corrected evidence identity/negative ancestor into the COLD reasoning state; it does not reopen the Two-Key scheduler claim or change the primary fact.
-
-For R3 this is shared-substrate evidence drift. R3 must acknowledge the corrected active-eye provenance before relying on native-eye scheduler evidence, but the promotion does not itself prove or falsify the R3 renderer-graph claim.
-
-Do not fast-forward either COLD ref merely to hide this drift.
+Neither COLD ref was fast-forwarded. Their pinned base remains preserved and their unique reconciliation commits make the branch divergence explicit.
 
 ## Claim collision law
 Before creating a new BF3VR research branch, search this registry and existing branches. If the same ROLE + PRIMARY FACT already exists, REUSE/ADAPT/FIX/EXTEND that lane instead of opening a duplicate.
