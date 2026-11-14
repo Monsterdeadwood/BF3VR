@@ -1,133 +1,93 @@
-# BF3VR
+> [!IMPORTANT]
+> **[TEST BUILDS & DISCUSSION · FLAT2VR DISCORD](https://discord.gg/P4q9zt7ek)**
+> Testing, build requests, feedback and discussion happen in the **Flat2VR Modding Discord**. Join the server and find the **Battlefield 3 VR** thread.
 
-VR research project for **Battlefield 3 / Frostbite 2 / Venice Unleashed / OpenXR**.
+![Battlefield 3 VR — Monsterdeadwood VR mods](assets/vr-banner.svg)
 
-## Project status
-**ACTIVE — COLD RESULT RECOVERY. Native same-Present path is primary.**
+# Battlefield 3 VR
 
-No new intrusive LIVE/BAT/DLL/oracle/probe/capture is justified yet because high-value existing result artifacts remain unread.
+[English](README.md) · [Русский](README_RU.md) · [Flat2VR Discord](https://discord.gg/P4q9zt7ek) · [All projects](PORTFOLIO.md)
 
-## Strongest current causal renderer anchor
-`BF3VR_TWO_KEY_NATIVE_STEREO_RESULT_20260818_022103.zip`
+![Project status](assets/vr-status.svg)
 
-The Two-Key oracle showed that BF3/VU enters LEFT and RIGHT native eye states **inside the same Present interval** only when both runtime gates are open:
-- Frostbite `DxDisplaySettings.stereoEnable=true`
-- NvAPI `IsActivated=true`
+Bring the Battlefield 3 single-player campaign into VR with headset-controlled viewing, tracked weapons, motion-controller input and hands-on interactions. This is Monsterdeadwood’s BF3VR development branch.
 
-With only engine stereo enabled, eye switches remained 0/0 and render work stayed ~1x control. With both gates open, L/R states were 4079/4079, opposite-eye same-Present transitions were 7750, and draws/depth-clears/full-size RT work approached ~2x control.
+**Current documented branch: R59 community preview.**
 
-**Accepted meaning:** native same-Present dual-eye scheduling is causally proven in the tested runtime. Exact L/R image-resource ownership and final OpenXR presentation remain separate facts.
+## Installation
 
-## Newly recovered FULL-VR results
+1. Get the current **BF3VR single-player test package** in the Battlefield 3 thread on Flat2VR.
+2. Keep your own supported PC copy of Battlefield 3 installed. Extract the complete test package into its own folder.
+3. Connect your PC VR headset, activate its OpenXR runtime, then open **RUN.bat**.
+4. Keep the launcher open, use the normal campaign menu and load your own save. Follow the package’s CONTROLS.txt for your controller.
 
-### V42 — integration works, but it is depth reprojection
-`BF3VR_FULL_VR_V42_RESULT_20260817_004216.zip`
+Current test-package availability is coordinated in Discord. Use the complete package for your supported game build; this project page is separate from a release download.
 
-The actual status reports OpenXR, target swapchain, center camera/depth, visible VR, same-tick depth stereo, projection/temporal closure, Right Touch actions/pose and engine aim live.
+## What this project brings to VR
 
-But the RESULT itself defines the renderer as one BF3 center simulation frame plus color+depth reprojection into two OpenXR eyes. Native dual-geometry reentry was not used.
+- Stereo VR presentation with tracked head movement and head-relative locomotion.
+- Tracked weapon aiming, supporting-hand grip and interaction with movable native props.
+- Manual magazine and bolt controls for the supported stock M4A1.
+- Four 1× collimators and a 14-setup weapon/sight test deck; availability depends on the mission.
+- Crouch/prone controls, in-VR menus and HUD/QTE layers, campaign save preservation.
+- Weapon recoil and vibration, close-to-face weapon clearance and reduced visual clutter.
 
-**Use V42 as plumbing/integration proof, not true second-eye geometry proof.**
+<details>
+<summary><b>Controller quick reference</b></summary>
 
-### V43 — PARTIAL infrastructure regression
-`BF3VR_FULL_VR_V43_RESULT_20260817_010003.zip`
+| Input | Action |
+| --- | --- |
+| Right trigger | Fire |
+| Left stick / click | Move / sprint |
+| Right stick horizontal | Turn |
+| A / B tap / B hold | Jump / crouch / prone |
+| X / Y | Reload / cycle test setups; hold Y to restore stock primary |
+| Left grip | Support the rifle, handle its supported magazine, or hold a movable prop |
+| Right grip / left trigger | Interact / original grenade action |
+| Left Menu | Recenter and restore focus to the game |
 
-OpenXR and controller/head/aim/viewmodel paths were alive, but the D3D11 observer failed to enable its Draw hook (`failed=9`) and aborted before center/depth/visual closure.
+The complete package control sheet takes precedence for its version and interaction profile.
 
-**Do not treat V43 as a renderer-negative result.**
+</details>
 
-### V431 — full plumbing live, depth-warp final architecture rejected
-`BF3VR_FULL_VR_V431_RESULT_20260817_011423.zip`
+## Current status
 
-All major center/depth/OpenXR/controller/head status fields were green. However the saved XR eye output and preserved `V431_FAILURE_POSTMORTEM.txt` show foreground/disocclusion tearing: one center color+depth image cannot reconstruct geometry hidden from the center view but visible to a physical eye.
+**Experimental preview.** R59 was exercised in the actual local single-player game with XR Sim: 14 weapon/sight setups, stance changes, grenade return and native save preservation.
 
-The v5 lineage explicitly retired this depth-warp renderer.
+- Manual reload coverage is currently scoped to the supported M4A1. Magnified scopes and IRNV remain in progress.
+- The full campaign, every QTE/weapon and R59 physical-headset comfort are not fully qualified.
 
-Also, v4.3.1 weapon-offset write/readback does not prove physical Right Touch weapon placement.
+A separate local branch experiments with changing time of day, lighting, clouds, rain, wind, dust and fog. It is not part of the R59 community package.
 
-### V50 — actual RESULT exists, verdict remains UNKNOWN
-`BF3VR_FULL_VR_V50_RESULT_20260817_014548.zip`
+[Detailed status and validation scope](docs/PROJECT_STATUS.md)
 
-Corpus inventory confirms its result tree contains native/XR logs, `FULLVR_STATUS.txt`, VU logs, source snapshot and `XR_EYE_CAPTURES`, but the currently accessible Library evidence does not expose the payload content itself.
+## Testing & feedback
 
-**Do not infer success from the package name `REAL_GEOMETRY_STEREO_RIGHT_HAND`.**
+Post in the game’s [Flat2VR thread](https://discord.gg/P4q9zt7ek) with your **mod version, game/store version, headset, OpenXR runtime, GPU, reproduction steps and the package’s diagnostic ZIP**. A short video is helpful for visual or handling problems.
 
-## Existing post-Two-Key native-eye continuation
-Do not rebuild this work before reading it. Existing result lineage includes:
-- `BF3VR_NATIVE_EYE_BOUNDARY_RESULT_20260818_031311`
-- `BF3VR_RENDER_OWNER_ABI_RESULT_20260818_034635.zip`
-- `BF3VR_NATIVE_EYE_OUTPUT_CAPTURE_RESULT_20260818_040514.zip`
-- `BF3VR_NATIVE_EYE_PAIR_CAPTURE_v0.3.1_PATCH_WINDOWS_SAFE`
-- `BF3VR_RENDER_OWNER_ABI_RESULT_20260818_133837.zip`
+## Other VR mods by Monsterdeadwood
 
-The output-capture tree is confirmed to contain `EYE_OUTPUT_NATIVE.log`, `SUMMARY_FIRST.txt`, scheduler source, VEXT logs and capture evidence.
+| Game / project | Focus | Visibility |
+| --- | --- | --- |
+| [Assassin’s Creed VR](https://github.com/Monsterdeadwood/AC1VR) | First-person exploration, climbing and sword interaction | Private |
+| [Crysis 2 VR](https://github.com/Monsterdeadwood/C2VR) | Nanosuit combat, physical interaction and spatial UI | Private |
+| [NOVA · CS:GO Legacy VR](https://github.com/Monsterdeadwood/CSGOVR) | CS:GO Legacy local matches with motion controls | Private |
+| [TimeShift VR](https://github.com/Monsterdeadwood/TimeShiftVR) | Time powers, nine weapons and roomscale posture | Private |
+| [You Are Empty: Absolute Edition VR](https://github.com/Monsterdeadwood/YouAreEmptyAEVR) | Absolute Edition VR, weapons and hand interaction | Public |
+| [Alone in the Dark 2008 VR](https://github.com/Monsterdeadwood/AloneInTheDark2008VR) | Survival-horror VR and held-item interaction | Public |
+| [Rainbow Six Siege VR](https://github.com/Monsterdeadwood/SiegeVR) | Legacy Siege stereo and tracked weapon handling | Public |
+| [Burnout Paradise Remastered VR](https://github.com/Monsterdeadwood/BUrnOutPvr) | Stereo driving, vehicle menus and native effects | Private |
+| [Titanfall 1 VR](https://github.com/Monsterdeadwood/Titanfall1VR) | Pilot combat and Titan cockpit VR | Private |
+| [Metro 2033 VR](https://github.com/Monsterdeadwood/Metro2033VR) | Original Metro VR and native physics experiments | Public |
+| [Insurgency VR](https://github.com/Monsterdeadwood/InsurgencyVR) | Early VR integration research | Private |
+| [Counter-Strike: Source VR](https://github.com/Monsterdeadwood/CSSVR) | Counter-Strike: Source VR development | Private |
 
-## Late v1.24 results also remain to classify
-Existing actual result families include:
-- `BF3VR_NATIVE_MVP_RESULT_V124_TRUE_STEREO_SHADOW_SAFE_run_v124_true_stereo_20260817_164231.zip`
-- `BF3VR_NATIVE_MVP_RESULT_V124_INVVP_CLOSURE_20260817_172925.zip`
-- `BF3VR_NATIVE_MVP_RESULT_V124_CAUSAL_FORCE_20260817_183956.zip`
+Private repository links are available to invited collaborators. Public project pages are marked above.
 
-Their final eye-capture/projection/deferred verdicts must be recovered before creating replacement experiments.
+## Credits & development notes
 
-## Current architecture ranking
-1. **Two-Key native same-Present scheduler + existing native-eye/output/ABI continuation** — primary.
-2. **V50 integrated real-geometry branch** — potentially important; verdict UNKNOWN until payload recovery.
-3. **V42/V431 center-color+depth reprojection** — proven fallback/integration donor; visually falsified as final normal VR.
-4. **Adjacent-frame AER** — diagnostic/capability proof only.
+Project maintained by [Monsterdeadwood](https://github.com/Monsterdeadwood). This is an independent fan VR project; you need your own supported copy of the original game.
 
-## Proven foundation — do not rebuild
-- BF3/VU x86 D3D11 -> x64/OpenXR display transport works.
-- Real BF3 frames reached Quest/OpenXR historically.
-- CameraEntityData / TakeControl controls the actual BF3 camera.
-- body-follow + HMD yaw/pitch/roll/XYZ works.
-- head bone 45 hide works.
-- true two-eye OpenXR projection infrastructure exists.
-- main 0x160 / 352-byte camera packet and dependent matrix families were mapped.
-- downstream inverse-VP/deferred camera families were identified.
-- native same-Present dual-eye scheduler exists when both Two-Key gates are open.
-- adjacent-frame AER is not coherent production stereo.
-- `+0x2A3020` is not a full RenderView reentry.
+[Previous repository overview, preserved as history](README_RESEARCH_ARCHIVE.md).
 
-## Current hard gate
-**COLD RECOVER AND CLASSIFY:**
-1. V50 actual RESULT payload and eye captures.
-2. post-Two-Key native-eye boundary/output/pair/ABI result contents.
-3. late v1.24 true-stereo/INVVP/causal-force verdicts and eye captures.
-4. exact user-visible headset observations tied to those runs.
-
-Only after this existing evidence is exhausted:
-`SYNC -> recompute finalists -> define one missing PRIMARY FACT -> five-line PREFLIGHT -> decide whether LIVE is justified`.
-
-## Preserved fallback
-`BF3VR_OPENXR_SINGLE_FRAME_TETHER_DEPTH_v2.3.4_SERVER_NONBLOCK_FIX.zip`  
-SHA256 `3a5e64c541b6369319c96774b940eea11fa4fa41ece2590ae0d8ea422f4e9e7d`.
-
-Depth transport remains useful as fallback technology, but V431 proves that one-center-frame depth reprojection cannot be the final normal-VR renderer.
-
-## Start here
-1. `docs/STATE.md` — current truth
-2. `docs/SYNC.md` — cross-branch checkpoint
-3. `docs/NEXT.md` — exact remaining gate
-4. `research/LATE_RESULT_RECOVERY_20260825.md` — detailed late-result classification
-5. `docs/PROVEN.md` — accepted facts
-6. `docs/FALSIFIED.md` — dead/rejected interpretations
-7. `docs/EXPERIMENTS.md` — experiment provenance
-8. `research/RESULT_INDEX.md` — result/artifact ledger
-9. `research/HIGH_VALUE_TARGETS.md` — known offsets/structures
-10. `docs/ENVIRONMENT.md` — paths/versions
-11. `tools/TOOL_INDEX.md` — tool/package map
-
-## Do not repeat
-- another native-eye boundary/output/pair/ABI observer before reading the existing results;
-- V42/V431 depth warp as a claimed final renderer;
-- V431 weapon-offset readback as claimed physical Touch ownership;
-- adjacent game-frame AER as final stereo;
-- `+0x2A3020` as full RenderView;
-- CameraEntity rediscovery;
-- View-only matrix surgery;
-- dedicated-server PDB renderer byte transfer;
-- old F-key tuning loops;
-- broad Total Recon while exact late RESULT payloads remain unread.
-
-**PARALLELIZE EVIDENCE — SERIALIZE MUTATION.**
+Documentation reviewed: **14 November 2026**.
