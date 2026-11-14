@@ -1,5 +1,5 @@
 name: VR feedback
-description: Report a reproducible issue with Battlefield 3 VR
+description: Report a reproducible issue with Battlefield 3: VRevamp
 title: "[VR] "
 body:
   - type: markdown

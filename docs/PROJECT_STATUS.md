@@ -1,4 +1,4 @@
-# Battlefield 3 VR — project status
+# Battlefield 3: VRevamp — project status
 
 [← Project page](../README.md) · [Flat2VR testing & discussion](https://discord.gg/P4q9zt7ek)
 
