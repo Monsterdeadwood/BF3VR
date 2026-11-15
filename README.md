@@ -10,30 +10,38 @@
 
 ![Project status](assets/vr-status.svg)
 
-Bring the Battlefield 3 single-player campaign into VR with headset-controlled viewing, tracked weapons, motion-controller input and hands-on interactions. This is Monsterdeadwood’s BF3VR development branch.
+Step into Battlefield 3’s single-player campaign with stereo VR, head tracking, controller-directed weapons, a supporting-hand grip and hands-on interaction. VRevamp is also developing physical weapon handling, carrying and changing world atmosphere.
 
-**Current documented branch: R59 community preview.**
+**Current documented branch: R59 community preview / R69 internal interaction tests.**
 
 ## Installation
 
-1. Get the current **BF3VR single-player test package** in the Battlefield 3 thread on Flat2VR.
-2. Keep your own supported PC copy of Battlefield 3 installed. Extract the complete test package into its own folder.
-3. Connect your PC VR headset, activate its OpenXR runtime, then open **RUN.bat**.
-4. Keep the launcher open, use the normal campaign menu and load your own save. Follow the package’s CONTROLS.txt for your controller.
+| Package | Purpose | Supported game |
+| --- | --- | --- |
+| **R59** | Documented single-player community preview; request the complete package on Flat2VR. | Supported original Battlefield 3 PC installation; use the package matching your executable. |
+| **R64–R69** | Internal interaction work; these results do not replace the R59 package. | Local exact-target campaign tests with XR Sim; availability is coordinated separately. |
+
+1. Keep your own supported PC copy of Battlefield 3 installed and confirm its normal campaign starts.
+2. Get the full **BF3VR single-player test package** from the **Battlefield 3** thread in [Flat2VR Discord](https://discord.gg/P4q9zt7ek). Confirm the package version before following its instructions.
+3. Extract the complete mod folder into its own location. Keep its application, runtime and configuration folders together.
+4. Connect PC VR, activate the OpenXR runtime you use, then run the package’s **RUN.bat**. Keep its launcher open.
+5. In R59, keep BF3 in the foreground, open **Campaign → Continue** and load your own checkpoint. Read **CONTROLS.txt** and **KNOWN_ISSUES.txt** from that same package.
+6. After testing, exit BF3 normally and send the newest support ZIP from **SEND_TO_DISCORD** with your feedback.
 
 Current test-package availability is coordinated in Discord. Use the complete package for your supported game build; this project page is separate from a release download.
 
-## What this project brings to VR
+## R59 preview: what you can test
 
-- Stereo VR presentation with tracked head movement and head-relative locomotion.
-- Tracked weapon aiming, supporting-hand grip and interaction with movable native props.
-- Manual magazine and bolt controls for the supported stock M4A1.
-- Four 1× collimators and a 14-setup weapon/sight test deck; availability depends on the mission.
-- Crouch/prone controls, in-VR menus and HUD/QTE layers, campaign save preservation.
-- Weapon recoil and vibration, close-to-face weapon clearance and reduced visual clutter.
+- Stereo campaign viewing, 6DoF head movement and head-relative walking/sprinting.
+- Aim the tracked weapon directly; hold the fore-end with the other hand to support it.
+- Manual magazine removal, spare magazine at the left hip, insertion and bolt action on the supported stock M4A1.
+- EOTech, Kobra, RX01 and PK-AS 1× reticles, plus a 14-setup weapon/sight test deck using the mission’s loaded resources.
+- Pull, hold and release movable props with the free left grip.
+- Crouch/prone controls, VR menu and HUD/QTE display, original campaign saves and ordinary keyboard/mouse input.
+- Shot-driven weapon recoil and controller vibration, with reduced camera tilt, dirt overlay and stereo bloom.
 
 <details>
-<summary><b>Controller quick reference</b></summary>
+<summary><b>R59 controls — Touch-style reference</b></summary>
 
 | Input | Action |
 | --- | --- |
@@ -48,16 +56,53 @@ Current test-package availability is coordinated in Discord. Use the complete pa
 
 The complete package control sheet takes precedence for its version and interaction profile.
 
+This table is for R59. Later internal candidates remap some controls. There is no ADS button: aim by bringing the tracked sight to your eye. Use the interaction-profile bindings supplied with your package.
+
 </details>
+
+<details>
+<summary><b>R59: manual reload on the supported M4A1</b></summary>
+
+1. Grip the magazine with your left hand, pull it down, then release it.
+2. Reach beside your left hip and squeeze the left grip to take a fresh magazine.
+3. Match its angle to the magazine well, insert it and release the grip.
+4. If the rifle ran empty, grip the bolt/slide area above the receiver, pull it back along the rifle and let go.
+5. Aim the tracked rifle and fire. For a steady two-handed grip, hold the left grip near the fore-end.
+
+This is the supported stock-rifle path in the R59 preview. Other weapons and internal interaction prototypes have different coverage.
+
+</details>
+
+## Latest development: hands, carrying and physical pickups
+
+The following results belong to separate internal candidates. Ask in Discord which build is currently available for testing.
+
+| Work | What has been demonstrated | Current boundary |
+| --- | --- | --- |
+| **R64 — menus and gameplay transitions** | Native pause/resume, checkpoint reload, hand/weapon rebinding and firing through the game’s input. | Tested in the local campaign with XR Sim; all QTEs and missions remain open. |
+| **R65–R66 — carry and hand transfer** | Stow/draw the current weapon and transfer the same weapon between hands while retaining ammunition. | Hand alignment and body interaction are being reworked after gameplay feedback. Persistent multiweapon holsters are unfinished. |
+| **R68–R69 — physical ground weapons** | Drop and recover a weapon with its ammunition; pull with either hand, take with the other hand’s grip, then fire. | Controlled M4A1 and Mk11 tests in the real game with XR Sim. The new interaction is default-off outside the internal test. |
+
+### Next priorities
+
+- Comfortable independent hands, consistent contact with held objects and better sight-to-eye clearance.
+- Two universal weapon slots and reliable ground/enemy pickups; extra RPG/grenade body locations come later.
+- Left-hand support/reload, broader weapon and campaign coverage, and physical-headset testing.
+- Integration of the separate time-of-day and atmosphere work, followed by further trigger/shot feedback and enemy-reaction work.
 
 ## Current status
 
-**Experimental preview.** R59 was exercised in the actual local single-player game with XR Sim: 14 weapon/sight setups, stance changes, grenade return and native save preservation.
+**Experimental preview.** R59 was checked in the original local campaign with XR Sim: 14 weapon/sight setups, stance changes, grenade return and native save preservation.
 
-- Manual reload coverage is currently scoped to the supported M4A1. Magnified scopes and IRNV remain in progress.
-- The full campaign, every QTE/weapon and R59 physical-headset comfort are not fully qualified.
+- R59 manual reload is limited to the supported stock M4A1. Magnified scopes and IRNV are unfinished.
+- New hand/body interaction is being reworked. Left-primary reload/support and persistent visible multiweapon holsters are not complete; manual magazine interaction is disabled in the current internal ownership work.
+- R69 pickup coverage is limited to two controlled weapons. Natural enemy drops, compound kits and general held-object/hand contact still need validation.
+- Full campaign/QTE/vehicle coverage, current physical-headset acceptance and production headset FPS remain open. Simulator success is scoped to the scenarios tested.
+- The documented test package is campaign-only. A working VR multiplayer/Venice Unleashed build is not included.
 
-A separate local branch experiments with changing time of day, lighting, clouds, rain, wind, dust and fog. It is not part of the R59 community package.
+R64–R69 are separate internal candidates. R69’s new pull/take interaction is default-off outside its bounded test and has not replaced the R59 community package.
+
+Time-of-day, lighting, clouds, rain, wind, dust and fog are separate atmosphere experiments. Some effects have earlier local checks, but the complete randomized weather cycle is not yet integrated or qualified as one playable feature.
 
 [Detailed status and validation scope](docs/PROJECT_STATUS.md)
 
@@ -104,4 +149,4 @@ Project maintained by [Monsterdeadwood](https://github.com/Monsterdeadwood). Thi
 
 [Previous repository overview, preserved as history](README_RESEARCH_ARCHIVE.md).
 
-Documentation reviewed: **14 November 2026**.
+Documentation reviewed: **15 November 2026**.
