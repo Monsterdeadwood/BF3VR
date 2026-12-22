@@ -1,6 +1,7 @@
 > [!IMPORTANT]
-> **[TEST BUILDS & DISCUSSION · FLAT2VR DISCORD](https://discord.gg/P4q9zt7ek)**
-> Testing, build requests, feedback and discussion happen in the **Flat2VR Modding Discord**. Join the server and find the **Battlefield 3** thread.
+> **[Campaign OpenXR ZIP](https://github.com/Monsterdeadwood/Battlefield-3-VRevamp/releases/download/bf3-vr-campaign-and-vu-r17/BF3VR_CAMPAIGN_OPENXR_UPDATE_20261207.zip)** · **[Venice Unleashed PvP R17 ZIP](https://github.com/Monsterdeadwood/Battlefield-3-VRevamp/releases/download/bf3-vr-campaign-and-vu-r17/BF3VR_VU_PvP_Steam_R17_Auto_ADS_Preview.zip)**
+>
+> [Release notes](https://github.com/Monsterdeadwood/Battlefield-3-VRevamp/releases/tag/bf3-vr-campaign-and-vu-r17) · [Flat2VR Discord](https://discord.gg/P4q9zt7ek)
 
 <p align="center">
   <img src="assets/vr-banner.png" alt="Battlefield 3: VRevamp" width="900">
@@ -14,23 +15,14 @@
 
 A VR mod preview for the original Battlefield 3 single-player campaign on PC, with stereo rendering, head tracking, controller-directed aiming and a supporting-hand grip. Separate development builds explore physical weapon handling, body storage and changing weather.
 
-**Current documented branch: R59 community preview / R69 internal interaction tests.**
+The notes below record the earlier R59 community preview and the R64–R69 interaction experiments.
 
 ## Installation
 
-| Package | Purpose | Supported game |
-| --- | --- | --- |
-| **R59** | Documented single-player community preview; request the complete package on Flat2VR. | Supported original Battlefield 3 PC installation; use the package matching your executable. |
-| **R64–R69** | Internal interaction work; these results do not replace the R59 package. | Local exact-target campaign tests with XR Sim; availability is coordinated separately. |
+- **Campaign** uses Battlefield 3 1.6.0.0 on EA App. Extract the Campaign ZIP and open **`RUN.bat`**.
+- **Venice Unleashed PvP R17** uses Battlefield 3 Steam Premium build 27127625 and Venice Unleashed 21097. Extract the PvP ZIP and open **BF3VR Launcher.exe**.
 
-1. Keep your own supported PC copy of Battlefield 3 installed and confirm its normal campaign starts.
-2. Get the full **BF3VR single-player test package** from the **Battlefield 3** thread in [Flat2VR Discord](https://discord.gg/P4q9zt7ek). Confirm the package version before following its instructions.
-3. Extract the complete mod folder into its own location. Keep its application, runtime and configuration folders together.
-4. Connect PC VR, activate the OpenXR runtime you use, then run the package’s **RUN.bat**. Keep its launcher open.
-5. In R59, keep BF3 in the foreground, open **Campaign → Continue** and load your own checkpoint. Read **CONTROLS.txt** and **KNOWN_ISSUES.txt** from that same package.
-6. After testing, exit BF3 normally and send the newest support ZIP from **SEND_TO_DISCORD** with your feedback.
-
-Current test-package availability is coordinated in Discord. Use the complete package for your supported game build; this project page is separate from a release download.
+Each package includes its own launch and control instructions. Use the supported game build and your PC OpenXR runtime.
 
 ## R59 preview: what you can test
 
@@ -100,7 +92,7 @@ The following results belong to separate internal candidates. Ask in Discord whi
 - New hand/body interaction is being reworked. Left-primary reload/support and persistent visible multiweapon holsters are not complete; manual magazine interaction is disabled in the current internal ownership work.
 - R69 pickup coverage is limited to two controlled weapons. Natural enemy drops, compound kits and general held-object/hand contact still need validation.
 - Full campaign/QTE/vehicle coverage, current physical-headset acceptance and production headset FPS remain open. Simulator success is scoped to the scenarios tested.
-- The documented test package is campaign-only. A working VR multiplayer/Venice Unleashed build is not included.
+- R59 covers the campaign. The current Venice Unleashed preview uses the separate PvP package linked above.
 
 R64–R69 are separate internal candidates. R69’s new pull/take interaction is default-off outside its bounded test and has not replaced the R59 community package.
 
