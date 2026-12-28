@@ -1,7 +1,7 @@
 > [!IMPORTANT]
-> **[Campaign OpenXR ZIP](https://github.com/Monsterdeadwood/Battlefield-3-VRevamp/releases/download/bf3-vr-campaign-and-vu-r17/BF3VR_CAMPAIGN_OPENXR_UPDATE_20261207.zip)** · **[Venice Unleashed PvP R17 ZIP](https://github.com/Monsterdeadwood/Battlefield-3-VRevamp/releases/download/bf3-vr-campaign-and-vu-r17/BF3VR_VU_PvP_Steam_R17_Auto_ADS_Preview.zip)**
+> **[Campaign OpenXR ZIP](https://github.com/Monsterdeadwood/BF3VR/releases/download/campaign-openxr-20261207/BF3VR_CAMPAIGN_OPENXR_UPDATE_20261207.zip)** · **[Venice Unleashed PvP R21 launcher](https://github.com/Monsterdeadwood/BF3VR-PvP/releases/download/r21/BF3VR_Launcher_R21.exe)**
 >
-> [Release notes](https://github.com/Monsterdeadwood/Battlefield-3-VRevamp/releases/tag/bf3-vr-campaign-and-vu-r17) · [Flat2VR Discord](https://discord.gg/P4q9zt7ek)
+> [Campaign notes](https://github.com/Monsterdeadwood/BF3VR/releases/tag/campaign-openxr-20261207) · [PvP setup and known issue](https://github.com/Monsterdeadwood/BF3VR-PvP/releases/tag/r21) · [Flat2VR Discord](https://discord.gg/P4q9zt7ek)
 
 <p align="center">
   <img src="assets/vr-banner.png" alt="Battlefield 3: VRevamp" width="900">
@@ -20,7 +20,7 @@ The notes below record the earlier R59 community preview and the R64–R69 inter
 ## Installation
 
 - **Campaign** uses Battlefield 3 1.6.0.0 on EA App. Extract the Campaign ZIP and open **`RUN.bat`**.
-- **Venice Unleashed PvP R17** uses Battlefield 3 Steam Premium build 27127625 and Venice Unleashed 21097. Extract the PvP ZIP and open **BF3VR Launcher.exe**.
+- **Venice Unleashed PvP R21** requires Battlefield 3 Steam Premium and a VU account. Save **BF3VR_Launcher_R21.exe** in a writable folder and run it. The launcher prepares the VR mod.
 
 Each package includes its own launch and control instructions. Use the supported game build and your PC OpenXR runtime.
 
